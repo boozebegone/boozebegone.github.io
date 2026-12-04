@@ -60,7 +60,24 @@ h1{font:700 clamp(30px,7vw,42px)/1.05 "Inter Tight",sans-serif;margin:0 0 10px}
 .pwabar button{flex:none;border:0;border-radius:10px;min-height:40px;padding:0 14px;font:700 14px Inter,sans-serif;background:#00463c;color:#fff}
 .pwabar .px{background:transparent;color:#00382f;font-size:22px;padding:0 6px;min-width:40px}
 .shr{display:inline-block;width:14px;height:16px;vertical-align:-2px;margin:0 2px}
+.pwabar.tap{cursor:pointer}
+.howto{position:fixed;inset:0;z-index:200;background:rgba(0,30,25,.82);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:20px 16px calc(96px + env(safe-area-inset-bottom));font:16px/1.45 Inter,system-ui,sans-serif;color:#14201b}
+.howto[hidden]{display:none}
+.howto .card{background:#fff;border-radius:20px;padding:20px;max-width:420px;width:100%;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.howto .hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.howto .hd img{width:52px;height:52px;border-radius:12px}
+.howto .hd b{font:700 19px/1.2 "Inter Tight",sans-serif}
+.howto ol{margin:0;padding-left:1.3em}.howto li{margin:8px 0}
+.howto .k{display:inline-flex;align-items:center;gap:3px;background:#eef2f0;border-radius:8px;padding:1px 8px;font-weight:700;white-space:nowrap}
+.howto .close{margin-top:14px;width:100%;min-height:46px;border:0;border-radius:12px;background:#00463c;color:#fff;font:700 16px Inter,sans-serif}
+.howto .arrow{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:46px;line-height:1;color:#c8ec7a;animation:bob 1s ease-in-out infinite;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+@keyframes bob{50%{transform:translate(-50%,10px)}}
 </style>
+<div class="howto" id="howto" hidden role="dialog" aria-label="Add to Home Screen"><div class="card"><div class="hd"><img src="icon-192.png" alt=""><b>Add Booze Be Gone to your home screen</b></div>
+<ol><li>Tap Safari's <span class="k">Share <svg class="shr" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v9M4 4l3-3 3 3M2 7v7h10V7"/></svg></span> button below. On newer iPhones, tap <span class="k">&bull;&bull;&bull;</span> first, then <span class="k">Share</span>.</li>
+<li>Scroll down and tap <span class="k">Add to Home Screen</span>.</li>
+<li>Tap <span class="k">Add</span>. The cartoon icon lands on your home screen.</li></ol>
+<button class="close" id="howX">Got it</button></div><div class="arrow" aria-hidden="true">&#8595;</div></div>
 <div class="pwabar" id="instBar" hidden><img src="icon-192.png" alt=""><div class="pt"><b>Get the app on your home screen</b><span id="instTxt"></span></div><button id="instBtn" hidden>Install</button><button class="px" id="instX" aria-label="Dismiss">&times;</button></div>
 <div class="pwabar" id="updBar" hidden><div class="pt"><b>New version ready</b>Tap to get the latest Booze Be Gone.</div><button id="updBtn">Refresh</button></div>
 <style>
@@ -1127,7 +1144,8 @@ try{history.scrollRestoration="manual"}catch(e){}window.scrollTo(0,0);
  let dismissed=false;try{dismissed=localStorage.getItem("bbg_inst_x")==="1"}catch(e){}
  const share='<svg class="shr" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v9M4 4l3-3 3 3M2 7v7h10V7"/></svg>';
  if(!standalone&&!dismissed){
-  if(ios){$("instTxt").innerHTML="Tap Share "+share+" below, then <b style=\"display:inline\">Add to Home Screen</b>.";$("instBar").hidden=false}
+  if(ios){$("instTxt").innerHTML="Tap here and we'll show you how. It takes 10 seconds.";const b=$("instBar");b.classList.add("tap");b.setAttribute("role","button");b.tabIndex=0;b.hidden=false;
+   const open=e=>{if(e.target.closest("#instX"))return;$("howto").hidden=false};b.addEventListener("click",open);b.addEventListener("keydown",e=>{if(e.key==="Enter")open(e)})}
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window._bip=e;$("instTxt").textContent="Opens full screen, works offline.";$("instBtn").hidden=false;$("instBar").hidden=false});
  }
  $("instBtn").onclick=async()=>{const e=window._bip;if(!e)return;e.prompt();try{await e.userChoice}catch(x){}$("instBar").hidden=true};
@@ -1140,6 +1158,7 @@ try{history.scrollRestoration="manual"}catch(e){}window.scrollTo(0,0);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
  }
  $("updBtn").onclick=()=>location.reload();
+ $("howX").onclick=()=>{$("howto").hidden=true};$("howto").addEventListener("click",e=>{if(e.target.id==="howto")$("howto").hidden=true});
 })();
 </script>
 </body>
