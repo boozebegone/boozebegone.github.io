@@ -86,6 +86,52 @@ history.replaceState(null,"",location.pathname+location.search)})();
 <div class="pwabar" id="instBar" hidden><img src="icon-192.png" alt=""><div class="pt"><b>Get the app on your home screen</b><span id="instTxt"></span></div><button id="instBtn" hidden>Install</button><button class="px" id="instX" aria-label="Dismiss">&times;</button></div>
 <div class="pwabar" id="updBar" hidden><div class="pt"><b>New version ready</b>Tap to get the latest Booze Be Gone.</div><button id="updBtn">Refresh</button></div>
 <style>
+.intro{position:fixed;inset:0;z-index:300;background:linear-gradient(170deg,#005446 0%,#00382f 100%);color:#fff;display:flex;flex-direction:column;font:16px/1.5 Inter,system-ui,sans-serif}
+.intro[hidden]{display:none}
+.intro .itop{display:flex;justify-content:flex-end;padding:calc(12px + env(safe-area-inset-top)) 16px 0}
+.intro .iskip{background:transparent;border:0;color:#cfe3d9;font:600 15px Inter,sans-serif;min-height:44px;padding:0 8px}
+.intro .itrack{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.intro .itrack::-webkit-scrollbar{display:none}
+.intro .icard{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 28px 16px;box-sizing:border-box}
+.intro h2{font:700 clamp(26px,7vw,34px)/1.15 "Inter Tight",sans-serif;margin:18px 0 8px;color:#fff}
+.intro p{margin:0;max-width:30ch;color:#cfe3d9;font-size:17px}
+.intro .lime{color:#c8ec7a}
+.intro .ivis{width:min(320px,82vw)}
+.intro .ilogo{width:100%;border-radius:20px;background:#fff;border:3px solid #c8ec7a;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.intro .mock{background:#fff;color:#14201b;border-radius:18px;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,.35);text-align:left}
+.intro .mseg{display:flex;gap:3px;padding:3px;border-radius:10px;background:#f4f7f5;border:1px solid #e3e9e6;margin-bottom:10px}.intro .mseg span{flex:1;text-align:center;font:600 12px/1 Inter,sans-serif;padding:8px 4px;border-radius:8px;color:#5b6b64}.intro .mseg span.on{background:#00463c;color:#fff}.intro .mdw{display:flex;justify-content:space-between;margin:2px 0 6px}.intro .mdw i{font:700 12px/30px Inter,sans-serif;font-style:normal;width:30px;height:30px;border-radius:50%;text-align:center;border:1.5px solid #e3e9e6;color:#5b6b64}.intro .mdw i.on{background:#00463c;border-color:#00463c;color:#fff;box-shadow:0 0 0 2px #c8ec7a}
+.intro .mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e3e9e6;font-size:15px}
+.intro .mrow:last-child{border-bottom:0}
+.intro .mrow b{font-weight:700}
+.intro .mrow span{color:#5b6b64;font-size:14px}
+.intro .mbtns{display:flex;gap:10px;justify-content:center;margin-top:4px}
+.intro .mb{flex:1;min-height:54px;border-radius:14px;font:700 18px Inter,sans-serif;display:grid;place-items:center;border:2px solid #e3e9e6;color:#14201b;background:#fff}
+.intro .mb.s{background:#00463c;border-color:#00463c;color:#fff;animation:tap 2.4s ease-in-out infinite}
+@keyframes tap{0%,60%,100%{transform:scale(1)}70%{transform:scale(.94)}80%{transform:scale(1.03)}}
+.intro .mday{font:700 17px "Inter Tight",sans-serif;margin-bottom:10px;text-align:center}
+.intro .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.intro .mstat{background:#f1f7ee;border-radius:12px;padding:12px;text-align:center}
+.intro .mstat b{display:block;font:700 24px/1.1 "Inter Tight",sans-serif;color:#00463c}
+.intro .mstat span{font-size:12.5px;color:#5b6b64}
+.intro .priv2{display:inline-flex;align-items:center;gap:6px;margin-top:14px;background:rgba(200,236,122,.14);border:1px solid rgba(200,236,122,.35);color:#c8ec7a;border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px}
+.intro .ibot{padding:8px 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px}
+.intro .idots{display:flex;gap:8px}
+.intro .idots i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.3);transition:all .25s}
+.intro .idots i.on{width:22px;background:#c8ec7a}
+.intro .inext{width:100%;max-width:360px;min-height:54px;border:0;border-radius:14px;background:#c8ec7a;color:#00382f;font:700 18px Inter,sans-serif}
+.howlink{background:none;border:0;color:light-dark(#00463c,#c8ec7a);font:600 14px Inter,sans-serif;text-decoration:underline;padding:0;min-height:32px;cursor:pointer}
+</style>
+<div class="intro" id="intro" hidden role="dialog" aria-label="How Booze Be Gone works">
+ <div class="itop"><button class="iskip" id="iSkip">Skip</button></div>
+ <div class="itrack" id="iTrack">
+  <section class="icard"><div class="ivis"><img class="ilogo" src="logo.jpg" alt=""></div><h2>Welcome to<br><span class="lime">Booze Be Gone</span></h2><p>Keep it happy, not habit-y. It's not about quitting. It's about knowing.</p></section>
+  <section class="icard"><div class="ivis"><div class="mock"><div class="mseg"><span class="on">On certain days</span><span>A weekly average</span></div><div class="mdw"><i>S</i><i>M</i><i>T</i><i>W</i><i class="on">T</i><i class="on">F</i><i class="on">S</i></div><div class="mrow"><b>Beer (12 oz)</b><span>3 a day · $6</span></div><div class="mrow"><b>Bourbon, double</b><span>1 a day · $18</span></div></div></div><h2>Set it up <span class="lime">once</span></h2><p>Drink on certain days? Tap them. No set pattern? Pick <b>a weekly average</b> instead. Then add your usual drinks so it can figure out what you save.</p></section>
+  <section class="icard"><div class="ivis"><div class="mock"><div class="mday">Today</div><div class="mbtns"><div class="mb s">Sober</div><div class="mb">Boozed</div></div></div></div><h2>Tap <span class="lime">once a day</span></h2><p>Sober or Boozed. Two seconds. Tap Boozed and it asks what you had, so your numbers stay accurate. Miss a day? It waits for you.</p></section>
+  <section class="icard"><div class="ivis"><div class="mock"><div class="mgrid"><div class="mstat"><b>$412</b><span>saved</span></div><div class="mstat"><b>9,600</b><span>calories skipped</span></div><div class="mstat"><b>78%</b><span>body recovery</span></div><div class="mstat"><b>12</b><span>day streak</span></div></div></div></div><h2>Watch it <span class="lime">add up</span></h2><p>Money, calories, streaks and what's healing in your body, every day.</p><div class="priv2">&#128274; Private: stays on this device</div></section>
+ </div>
+ <div class="ibot"><div class="idots" id="iDots"><i class="on"></i><i></i><i></i><i></i></div><button class="inext" id="iNext">Next</button></div>
+</div>
+<style>
 header{padding:16px 0 0;background:transparent}
 .htile{background:linear-gradient(160deg,#005446 0%,#00382f 100%);color:#fff;border-radius:18px;padding:20px 18px 18px;box-shadow:0 10px 30px rgba(0,56,47,.25)}
 .brandrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -113,7 +159,7 @@ header .big{margin:10px 0 14px}
 <header><div class="wrap"><div class="htile">
  <div class="hgrid"><div class="htxt">
  <div class="brandrow"><div class="lg">Booze Be Gone</div><div class="tag">Keep it happy, not habit-y.</div><span id="sync"></span></div>
- <details class="priv"><summary><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><span>Private: stays on this <span class="devw">phone</span></span></summary><p id="privTxt">Everything you enter stays on this <span class="devw">phone</span> only. There's no account, no name and no email, and nothing you log is sent anywhere. Nobody else can see it, not even the person who sent you this app.</p><p class="pw">Because it lives only on this <span class="devw">phone</span>, it won't show up on your other devices, and deleting the app or clearing your browser's website data erases your log.</p></details>
+ <details class="priv"><summary><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><span>Private: stays on this device</span></summary><p id="privTxt">Everything you enter stays on this device only. There's no account, no name and no email, and nothing you log is sent anywhere. Nobody else can see it, not even the person who sent you this app.</p><p class="pw">Because it lives only on this device, it won't show up on your other devices, and deleting the app or clearing your browser's website data erases your log.</p></details>
  <h1 id="h">Alcohol-free</h1>
  <div class="hsub" id="sub"></div>
  <div class="big" id="tot"></div>
@@ -157,9 +203,19 @@ header .big{margin:10px 0 14px}
 .usual .sh{font:700 16px/1.2 "Inter Tight",sans-serif;margin:18px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
 .usual .dl1{display:flex;align-items:center;gap:10px;font-size:15px}
 .usual select{font:16px Inter,sans-serif;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
-.dws{display:flex;flex-wrap:wrap;gap:6px}
+.dws{display:flex;flex-wrap:nowrap;gap:6px;padding-top:8px}
+.dws .dwb{flex:1 1 0;min-width:0;min-height:0;max-width:44px;width:auto;height:auto;aspect-ratio:1}
 .dwb{width:44px;height:44px;padding:0;border-radius:50%;font:700 14px Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--mut)}
-.dwb[aria-pressed=true]{background:#00463c;border-color:#00463c;color:#fff}
+.dwb[aria-pressed=true]{background:#00463c;border-color:#00463c;color:#fff;box-shadow:0 0 0 3px light-dark(#c8ec7a,#2f5a3a)}
+.dwt{margin:8px 0 0;font-weight:600}
+.abst{margin:0 0 6px;padding:8px 12px;border-radius:10px;background:light-dark(#eef7e3,#1a2a1f);border-left:4px solid #c8ec7a;font-weight:600;font-size:15px;color:light-dark(#00463c,#c8ec7a)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin:4px 0 12px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--mut);font:600 14px Inter,sans-serif;padding:0 8px}
+.seg button[aria-pressed=true]{background:#00463c;color:#fff}
+.dwb{position:relative;overflow:visible}
+.dwb[aria-pressed=true]::after{content:"";position:absolute;top:-9px;right:-7px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M10%201.5h4v2h-.6v3.2c0%20.9%203.1%202.3%203.1%205.6V21a1.5%201.5%200%200%201-1.5%201.5H8.5A1.5%201.5%200%200%201%207%2021v-8.7c0-3.3%203.1-4.7%203.1-5.6V3.5H10z%22%20fill%3D%22%23c8ec7a%22%20stroke%3D%22%2300463c%22%20stroke-width%3D%221.4%22%20stroke-linejoin%3D%22round%22/%3E%3Crect%20x%3D%228.6%22%20y%3D%2213%22%20width%3D%226.8%22%20height%3D%224.6%22%20rx%3D%22.8%22%20fill%3D%22%2300463c%22/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(28deg);animation:btl .35s ease-out}
+@keyframes btl{from{transform:rotate(-30deg) scale(.3);opacity:0}to{transform:rotate(28deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.dwb[aria-pressed=true]::after{animation:none}}
 #saveSet{background:#00463c;border-color:#00463c;color:#fff;min-width:110px}
 .usual .tools{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .usual .hint{font-size:15px;color:var(--mut);margin:0 0 6px}
@@ -183,18 +239,22 @@ header .big{margin:10px 0 14px}
  <details class="usual" id="usual"><summary><span class="sl"><span class="st1">Your setup</span><span class="sdesc">Your start date, how much you usually drink, and your info. Tap to change.</span><span class="ssum" id="setsum"></span></span><span class="sbtn"><span class="sbo">Edit</span><span class="sbc">Done</span> <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
   <h3 class="sh">Start date</h3>
   <label class="dl1">Day 1 <input type="date" id="start"></label>
-  <h3 class="sh">Your usual drinking day</h3>
-  <p class="hint" style="margin-bottom:8px">Which days did you usually drink?</p>
+  <h3 class="sh">How did you usually drink?</h3>
+  <div class="seg" id="wkseg" role="group" aria-label="How to count"><button type="button" data-wk="0">On certain days</button><button type="button" data-wk="1">A weekly average</button></div>
+  <div id="dwbox"><p class="hint" style="margin-bottom:8px">Tap each day you usually drank. Green means picked; tap again to unpick.</p>
   <div class="dws" id="dws" role="group" aria-label="Usual drinking days"></div>
-  <p class="hint" style="margin:14px 0 6px">What did a drinking day look like?</p>
-  <p class="hint">Pick what you drank on a typical drinking day and set how many. Prices and calories fill in with typical amounts; change them to match what you pay and pour. Drinks set to 0 per day only show up when you log a boozy day.</p>
+  <p class="hint dwt" id="dwt"></p></div>
+  <p class="hint" id="wkhint" hidden style="margin-bottom:0">No set days? No problem. Enter about how many of each drink you had in a typical week, and the app spreads it evenly across every day.</p>
+  <p class="hint" id="tq" style="margin:14px 0 6px">What did a drinking day look like?</p>
+  <p class="hint"><span id="tqh">Pick what you drank on a typical drinking day and set how many.</span> Prices and calories fill in with typical amounts; change them to match what you pay and pour. Drinks set to 0 per day only show up when you log a boozy day.</p>
   <div id="types"></div>
   <select id="pick" aria-label="Add a drink"></select>
   <datalist id="dl"></datalist>
   <p class="tsum" id="tsum"></p>
-  <h3 class="sh">About you <span style="font-weight:400;color:var(--mut)">(optional)</span></h3>
+  <h3 class="sh">About you <span style="font-weight:400;color:var(--mut)">(optional, but worth it)</span></h3>
   <div id="about">
-   <p class="hint">Your weight and sex make the blood alcohol and weight numbers more accurate. Leave them blank and the app uses general averages. These stay on this <span class="devw">phone</span> and are only used for the math.</p>
+   <p class="abst">Fill these in and your health stats get much more accurate.</p>
+   <p class="hint">Your blood alcohol, weight loss and hormone recovery numbers get tuned to your body instead of a general average. Skip them and the app still works using averages. These stay on this device and are only used for the math.</p>
    <div class="mef"><label>Weight (lb)<input type="number" id="meW" min="0" step="1" inputmode="numeric"></label><label>Sex<select id="meS"><option value="">Prefer not to say</option><option value="m">Male</option><option value="f">Female</option></select></label><label>Age<input type="number" id="meA" min="0" max="120" step="1" inputmode="numeric"></label></div>
   </div>
   <div class="tools"><button id="saveSet" type="button">Save</button><button id="reset">Start over</button><span id="rsAsk" hidden style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap">Erase your drinks and every logged day? <button id="rsYes" style="background:#ff6f59;color:#fff">Yes, start over</button><button id="rsNo">Cancel</button></span></div>
@@ -359,7 +419,13 @@ details.bc summary::-webkit-details-marker{display:none}
  <div class="warn" id="wdw"><b>Days 1–3:</b> if you've been drinking heavily every day, stopping cold can cause seizures or DTs. Talk to a doctor before you stop or on Day 1. Go to the ER for confusion, hallucinations, a seizure or shaking you can't control.</div>
 <style>
 .day{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px;scroll-margin-top:16px}
-.day.today{border:2px solid var(--g);box-shadow:0 4px 18px rgba(0,70,60,.12)}
+.day.today{border:2px solid var(--ink);box-shadow:0 4px 18px rgba(0,0,0,.10)}
+.day.ls{border-color:var(--g)!important;border-style:solid!important;background:light-dark(#eef7e3,#14261d)}
+.day.lb{border-color:var(--coral)!important;border-style:solid!important;background:light-dark(#fff1ee,#2a1714)}
+.lq{margin:14px 0 0;font:700 13px/1.2 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.day.ls .lq{color:light-dark(#00463c,#c8ec7a)}.day.lb .lq{color:light-dark(#b2361f,#ff8f7d)}
+.lq+.btns{margin-top:8px}
+.btns.picked button:not(.on){opacity:.45}
 .day.past{background:var(--card)}
 details.day.logged{padding:0 18px}
 details.day.logged>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px;font-size:15px}
@@ -420,7 +486,7 @@ details.imp li{margin:6px 0}
 @media (prefers-reduced-motion:reduce){.cf{display:none}.day.party{animation:none}}
 </style>
  <div id="list"></div>
- <p class="foot">General timeline from medical and recovery sources; everyone heals at a different pace. A new day appears each day. Your log is saved in this browser on this device only.</p>
+ <p class="foot">General timeline from medical and recovery sources; everyone heals at a different pace. A new day appears each day. Your log is saved in this browser on this device only. <button class="howlink" id="howBtn" type="button">How it works</button></p>
 </main>
 <script>
 {
@@ -534,10 +600,12 @@ const isSlip=v=>!!v&&typeof v==="object";
 const sumLog=(i,f)=>{const v=st.log[i];if(!isSlip(v))return 0;let s=0;for(const k in v){const t=tById(k);s+=v[k]*f(t,k)}return s};
 const had=i=>sumLog(i,()=>1),hadCost=i=>sumLog(i,(t,k)=>{const o=st.px&&st.px[i]&&st.px[i][k];return o!=null?+o:(t?+t.c||0:0)}),hadCal=i=>sumLog(i,t=>t?+t.k||0:0);
 const DWN=["S","M","T","W","T","F","S"],DWL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-const dw=()=>{if(!Array.isArray(st.dw)||st.dw.length!==7)st.dw=[1,1,1,1,1,1,1];return st.dw};
-const nDW=()=>dw().filter(Boolean).length||7;
-const isDD=i=>!!dw()[dOf(i).getDay()];
-const base=()=>st.types.reduce((a,t)=>{const q=+t.q||0;return{q:a.q+q,c:a.c+q*(+t.c||0),k:a.k+q*(+t.k||0)}},{q:0,c:0,k:0});
+const dw=()=>{if(!Array.isArray(st.dw)||st.dw.length!==7)st.dw=[0,0,0,0,0,0,0];return st.dw};
+const WK=()=>st.wk===1;
+const dwE=()=>!WK()&&dw().some(Boolean)?dw():[1,1,1,1,1,1,1];
+const nDW=()=>dwE().filter(Boolean).length||7;
+const isDD=i=>!!dwE()[dOf(i).getDay()];
+const base=()=>st.types.reduce((a,t)=>{const q=(+t.q||0)/(WK()?7:1);return{q:a.q+q,c:a.c+q*(+t.c||0),k:a.k+q*(+t.k||0)}},{q:0,c:0,k:0});
 const FEEL=[
 "The first night is mostly habit. You might reach for a drink around your usual time. Swap in something fizzy and cold, and tomorrow you wake up hangover-free.",
 "Possibly a little cranky or craving sugar. That's your blood sugar finding its footing. Have the dessert; it's a fair trade.",
@@ -828,7 +896,6 @@ const af=k=>k>0&&bz(k-1)&&!bz(k);if(af(i))return FEEL_AFTER[nth(i,af)%FEEL_AFTER
  if(d<=FEEL.length)return FEEL[d-1];
  return FEEL_LATER[(d-FEEL.length-1)%FEEL_LATER.length];
 }
-(function(){const u=navigator.userAgent,ipad=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),tab=ipad||(/Android/.test(u)&&!/Mobile/.test(u)),ph=!tab&&/iPhone|iPod|Android.*Mobile|Mobile/.test(u),w=ph?"phone":tab?"tablet":"computer";document.querySelectorAll(".devw").forEach(e=>e.textContent=w)})();
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function burst(el,txt){if(RM||!el)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,C=["#c8ec7a","#00463c","#7fd1ae","#ffd166"];
  for(let k=0;k<18;k++){const p=document.createElement("i");p.className="fx-p";const a=Math.PI*2*k/18+Math.random()*.3,d=50+Math.random()*60;p.style.cssText=`left:${cx-4}px;top:${cy-4}px;background:${C[k%4]};--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d).toFixed(0)}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),950)}
@@ -874,7 +941,7 @@ function sdOf(t){if(!t)return 1;if(+t.sd>0)return +t.sd;const n=(t.n||"").toLowe
  if(n.includes("long island"))return dbl?4:2;
  if(n.includes("whiskey or bourbon")||n.includes("on the rocks"))return dbl?2.67:1.33;
  if(dbl)return 2;if(n.includes("tall can"))return 1.33;if(n.includes("large pour"))return 1.8;return 1}
-const baseSD=()=>st.types.reduce((a,t)=>a+(+t.q||0)*sdOf(t),0);
+const baseSD=()=>st.types.reduce((a,t)=>a+(+t.q||0)/(WK()?7:1)*sdOf(t),0);
 const hadSD=i=>sumLog(i,t=>sdOf(t));
 const BODY=[
 {n:"Liver",ic:"liver",tau:21,hit:2.5,st:[
@@ -1018,13 +1085,13 @@ function renderRec(N,t){
  draw();
 }
 function renderTypes(){
- $("types").innerHTML=st.types.length?st.types.map(t=>{const pre=PFLAT.some(d=>d[0]===t.n),own=!pre||t.own;return `<div class="trow" data-t="${t.id}"><div class="tcol"><select class="tsel" aria-label="Drink">${PRE.map(g=>`<optgroup label="${g[0]}">${g[1].map(d=>`<option value="${d[0]}"${d[0]===t.n?" selected":""}>${d[0]}</option>`).join("")}</optgroup>`).join("")}<option value="__own"${own?" selected":""}>${own&&t.n?esc(t.n)+" (your own)":"Type your own…"}</option></select>${own?`<input class="tname" data-f="n" autocomplete="off" value="${esc(t.n)}" placeholder="Drink name, like Maker's Mark or house red" aria-label="Drink name">`:""}</div><button class="rm" data-rm="${t.id}" aria-label="Remove ${esc(t.n||"drink")}">×</button><div class="nums"><label>Per day<input type="number" data-f="q" min="0" step="0.5" value="${+t.q||0}"></label><label>$ each<input type="number" data-f="c" min="0" step="0.5" value="${+t.c||0}"></label><label>Calories each<input type="number" data-f="k" min="0" step="5" value="${+t.k||0}"></label></div></div>`}).join(""):`<p class="hint">No drinks added yet. Use the menu below to add one.</p>`;
+ $("types").innerHTML=st.types.length?st.types.map(t=>{const pre=PFLAT.some(d=>d[0]===t.n),own=!pre||t.own;return `<div class="trow" data-t="${t.id}"><div class="tcol"><select class="tsel" aria-label="Drink">${PRE.map(g=>`<optgroup label="${g[0]}">${g[1].map(d=>`<option value="${d[0]}"${d[0]===t.n?" selected":""}>${d[0]}</option>`).join("")}</optgroup>`).join("")}<option value="__own"${own?" selected":""}>${own&&t.n?esc(t.n)+" (your own)":"Type your own…"}</option></select>${own?`<input class="tname" data-f="n" autocomplete="off" value="${esc(t.n)}" placeholder="Drink name, like Maker's Mark or house red" aria-label="Drink name">`:""}</div><button class="rm" data-rm="${t.id}" aria-label="Remove ${esc(t.n||"drink")}">×</button><div class="nums"><label>${WK()?"Per week":"Per day"}<input type="number" data-f="q" min="0" step="0.5" value="${+t.q||0}"></label><label>$ each<input type="number" data-f="c" min="0" step="0.5" value="${+t.c||0}"></label><label>Calories each<input type="number" data-f="k" min="0" step="5" value="${+t.k||0}"></label></div></div>`}).join(""):`<p class="hint">No drinks added yet. Use the menu below to add one.</p>`;
 }
 function renderBase(){
  const B=base();
- const txt=B.q>0?`Before: ${fmtN(B.q)} drink${B.q===1?"":"s"}, ${usd(B.c)} and ${Math.round(B.k).toLocaleString()} calories ${nDW()<7?"on a drinking day ("+nDW()+" day"+(nDW()===1?"":"s")+" a week)":"a day"}`:"Add your usual drinks below to see what you're saving";
+ const txt=B.q>0&&WK()?`Before: ${fmtN(Math.round(B.q*70)/10)} drink${Math.round(B.q*7)===1?"":"s"}, ${usd(B.c*7)} and ${Math.round(B.k*7).toLocaleString()} calories a week (about ${fmtN(Math.round(B.q*10)/10)} a day)`:B.q>0?`Before: ${fmtN(B.q)} drink${B.q===1?"":"s"}, ${usd(B.c)} and ${Math.round(B.k).toLocaleString()} calories ${nDW()<7?"on a drinking day ("+nDW()+" day"+(nDW()===1?"":"s")+" a week)":"a day"}`:"Add your usual drinks below to see what you're saving";
  $("tsum").textContent=txt;
- {const m=me(),bits=[];if(B.q>0)bits.push(`${fmtN(B.q)} drink${B.q===1?"":"s"} a drinking day, ${usd(B.c)}`+(nDW()<7?` (${dw().map((x,k)=>x?DWL[k].slice(0,3):"").filter(Boolean).join(", ")})`:", every day"));else bits.push("Add your usual drinks to get started");if(+m.w>0)bits.push(m.w+" lb");if(m.sex)bits.push(m.sex==="f"?"female":"male");if(+m.age>0)bits.push("age "+m.age);bits.push("Day 1 "+dOf(0).toLocaleDateString("en-US",{month:"short",day:"numeric"}));$("setsum").textContent=bits.join(" · ")}
+ {const m=me(),bits=[];if(B.q>0)bits.push(WK()?`${fmtN(Math.round(B.q*70)/10)} drinks a week, ${usd(B.c*7)}`:`${fmtN(B.q)} drink${B.q===1?"":"s"} a drinking day, ${usd(B.c)}`+(WK()?"":(nDW()<7?` (${dwE().map((x,k)=>x?DWL[k].slice(0,3):"").filter(Boolean).join(", ")})`:", every day")));else bits.push("Add your usual drinks to get started");if(+m.w>0)bits.push(m.w+" lb");if(m.sex)bits.push(m.sex==="f"?"female":"male");if(+m.age>0)bits.push("age "+m.age);bits.push("Day 1 "+dOf(0).toLocaleDateString("en-US",{month:"short",day:"numeric"}));$("setsum").textContent=bits.join(" · ")}
 }
 const PIC={cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-7"/><path d="M14 8h6v6"/></svg>',down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l6 6 4-4 6 7"/><path d="M14 16h6v-6"/></svg>',star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',glass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12l-1.5 17h-9z"/><path d="M7 9h10"/></svg>'};
 function renderPatterns(t){
@@ -1038,7 +1105,7 @@ function renderPatterns(t){
   if(mx>=2&&mx/Bn>=.5)out.push(["warn",`<b>${mx} of your ${Bn} boozy days</b> were ${DWL[k]}s. That's the day to plan for.`]);
   else{const wk=boozy.filter(x=>x[1]===0||x[1]>=5).length;if(Bn>=3&&wk/Bn>=.75)out.push(["warn",`Most boozy days (<b>${wk} of ${Bn}</b>) land on Friday through Sunday.`])}}
  {const occ=[0,0,0,0,0,0,0],bz=[0,0,0,0,0,0,0];sober.forEach(x=>occ[x[1]]++);boozy.forEach(x=>{occ[x[1]]++;bz[x[1]]++});
-  const good=[5,6,0,4,3,2,1].filter(k=>dw()[k]&&occ[k]>=3&&bz[k]===0);if(good.length){const k=good[0];out.push(["cal",`You've been sober <b>every ${DWL[k]}</b> so far (${occ[k]} for ${occ[k]}).`])}}
+  const good=[5,6,0,4,3,2,1].filter(k=>dwE()[k]&&occ[k]>=3&&bz[k]===0);if(good.length){const k=good[0];out.push(["cal",`You've been sober <b>every ${DWL[k]}</b> so far (${occ[k]} for ${occ[k]}).`])}}
  if(t>=27){const a=boozy.filter(x=>x[0]>t-14).length,b=boozy.filter(x=>x[0]<=t-14&&x[0]>t-28).length;
   if(a<b)out.push(["down",`Fewer boozy days lately: <b>${a}</b> in the last 2 weeks, down from ${b}.`]);
   else if(a>b)out.push(["warn",`Boozy days are creeping up: <b>${a}</b> in the last 2 weeks vs ${b} the 2 weeks before.`]);
@@ -1077,14 +1144,14 @@ function render(){
   if(open&&!cuShown){cuShown=1;html+=`<div class="cu" id="cu"><b>${cuMsg(t)}</b><span>Tap Sober or Boozed on each open day below.</span></div>`}
   const sd=d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
   const mini=logged?(v===0?`<span class="mc s">Sober</span><span class="ms">${isDD(i)?usd(daySave(i))+" saved":"Not a usual drinking day"}</span>`:`<span class="mc b">Boozed</span><span class="ms">${h} drink${h===1?"":"s"}${hadCost(i)?" · "+usd(hadCost(i)):""}</span>`):"";
-  html+=logged?`<details class="day past logged" id="d${i}"${cuExp.has(i)?" open":""}><summary><span class="md">${sd}</span>${mini}<span class="mx" aria-hidden="true"></span></summary>`:`<div class="day${i===t?" today":""}${i<t?" past":""}${open?" open":""}" id="d${i}">`;
+  html+=logged?`<details class="day past logged" id="d${i}"${cuExp.has(i)?" open":""}><summary><span class="md">${sd}</span>${mini}<span class="mx" aria-hidden="true"></span></summary>`:`<div class="day${i===t?" today":""}${i<t?" past":""}${open?" open":""}${v===0&&(i in st.log)?" ls":isSlip(v)?" lb":""}" id="d${i}">`;
   html+=`
   <div class="dt"><b>${ds}</b><span>Day ${i+1}${i===t?" · today":""}</span></div>
   ${money}
   <p>${para(i)}</p>
   ${past?`<details class="imp"${i===t?" open":""}><summary>What's improving in your body</summary><ul>${SYS.map((x,k)=>`<li><b>${x[0]} (${Math.round(SD[i].s[k])}%):</b> ${stage(k,i+1)}</li>`).join("")}</ul></details>`:""}
   <div class="feel"><b>You might be feeling</b>${esc(feel(i))}</div>
-  <div class="btns"><button class="s${v===0?" on":""}" data-i="${i}" data-a="sober">Sober</button><button class="d${isSlip(v)?" on":""}" data-i="${i}" data-a="slip">Boozed</button></div>
+  ${(()=>{const ps=v===0&&(i in st.log),pb=isSlip(v);return `<p class="lq">${ps?"Logged: Sober. Nice work!":pb?"Logged: Boozed. Tap Sober to change it.":(i===t?"How did today go? Tap one.":"How did this day go? Tap one.")}</p><div class="btns${ps||pb?" picked":""}"><button class="s${ps?" on":""}" data-i="${i}" data-a="sober">${ps?"&#10003; ":""}Sober</button><button class="d${pb?" on":""}" data-i="${i}" data-a="slip">${pb?"&#10003; ":""}Boozed</button></div>`})()}
   ${slipUI}
   ${logged?"</details>":"</div>"}`;
  }
@@ -1096,6 +1163,8 @@ function render(){
  $("tCalL").textContent=`calories saved (about ${(rCal/3500).toFixed(1)} lb)`;
  renderRec(N,t);renderBody(t,N,rCal,rSD,run);renderBadges(t,run);renderPatterns(t);
  $("dws").innerHTML=dw().map((x,k)=>`<button type="button" class="dwb" data-dw="${k}" aria-pressed="${!!x}" aria-label="${DWL[k]}">${DWN[k]}</button>`).join("");
+ {const p=dw().map((x,k)=>x?DWL[k].slice(0,3):"").filter(Boolean);$("dwt").textContent=p.length?`Picked: ${p.join(", ")}`:"None picked yet, so every day counts as a drinking day."}
+ {const w=WK();document.querySelectorAll("#wkseg [data-wk]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.wk===+w)));$("dwbox").hidden=w;$("wkhint").hidden=!w;$("tq").textContent=w?"What did a typical week look like?":"What did a drinking day look like?";$("tqh").textContent=w?"Pick what you drank in a typical week and set how many of each.":"Pick what you drank on a typical drinking day and set how many."}
  $("wdw").hidden=nDW()<5;
  {let g=0;for(let i=0;i<t;i++)if(!(i in st.log))g++;$("gapbar").hidden=true;$("gapTxt").textContent=g?`${g} past day${g===1?"":"s"} not logged yet`:""}
  $("list").innerHTML=html;
@@ -1104,7 +1173,8 @@ $("start").value=st.start;
 $("start").addEventListener("change",e=>{if(e.target.value){st.start=e.target.value;save();render()}});
 $("types").addEventListener("input",e=>{const r=e.target.closest(".trow"),f=e.target.dataset.f;if(!r||!f)return;const ty=tById(r.dataset.t);if(!ty)return;if(f==="n"){ty.n=e.target.value.slice(0,40);const o=r.querySelector('.tsel option[value="__own"]');if(o)o.textContent=ty.n?ty.n+" (your own)":"Type your own…"}else{const x=parseFloat(e.target.value);ty[f]=x>=0?x:0}save();render()});
 $("saveSet").addEventListener("click",()=>{save();$("usual").open=false;$("usual").scrollIntoView({block:"nearest",behavior:RM?"auto":"smooth"});burst($("usual").querySelector(".sbtn"),"Saved")});
-$("dws").addEventListener("click",e=>{const b=e.target.closest("[data-dw]");if(!b)return;const a=dw(),k=+b.dataset.dw;if(a[k]&&a.filter(Boolean).length===1)return;a[k]=a[k]?0:1;save();render()});
+$("wkseg").addEventListener("click",e=>{const b=e.target.closest("[data-wk]");if(!b)return;const w=+b.dataset.wk;if(w===(st.wk===1?1:0))return;const ty=st.types;ty.forEach(t=>{const q=+t.q||0;if(!q)return;t.q=w?Math.round(q*(st.dw&&st.dw.some(Boolean)?st.dw.filter(Boolean).length:7)):Math.max(1,Math.round(q/7))});st.wk=w?1:0;save();renderTypes();render()});
+$("dws").addEventListener("click",e=>{const b=e.target.closest("[data-dw]");if(!b)return;const a=dw(),k=+b.dataset.dw;a[k]=a[k]?0:1;save();render()});
 $("types").addEventListener("change",e=>{const sl=e.target.closest(".tsel");if(!sl)return;const r=sl.closest(".trow"),ty=r&&tById(r.dataset.t);if(!ty)return;const v=sl.value;
  if(v==="__own"){const wasPre=PFLAT.some(d=>d[0]===ty.n);ty.own=true;if(wasPre)ty.n="";save();renderTypes();render();const ip=$("types").querySelector(`.trow[data-t="${ty.id}"] .tname`);if(ip)ip.focus();return}
  const d=PFLAT.find(x=>x[0]===v);if(!d)return;ty.n=d[0];ty.c=d[1];ty.k=d[2];delete ty.own;save();renderTypes();render()});
@@ -1148,6 +1218,24 @@ render();
 try{history.scrollRestoration="manual"}catch(e){}window.scrollTo(0,0);
 ["tot","tSkip","tCal"].forEach(id=>countUp($(id)));
 }
+</script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id),ov=$("intro"),tr=$("iTrack"),dots=[...$("iDots").children],nx=$("iNext");
+ const N=dots.length;let i=0;
+ const go=k=>{i=Math.max(0,Math.min(N-1,k));tr.scrollTo({left:i*tr.clientWidth,behavior:"smooth"});upd()};
+ const upd=()=>{dots.forEach((d,j)=>d.classList.toggle("on",j===i));nx.textContent=i===N-1?"Let's set it up":"Next"};
+ tr.addEventListener("scroll",()=>{const k=Math.round(tr.scrollLeft/tr.clientWidth);if(k!==i){i=k;upd()}},{passive:true});
+ const done=open=>{ov.hidden=true;document.body.style.overflow="";try{localStorage.setItem("bbg_intro_seen","1")}catch(e){}
+  if(open){const u=$("usual");if(u){u.open=true;setTimeout(()=>u.scrollIntoView({block:"start",behavior:"smooth"}),50)}}};
+ nx.onclick=()=>{if(i<N-1)go(i+1);else done(true)};
+ $("iSkip").onclick=()=>done(false);
+ const show=()=>{ov.hidden=false;document.body.style.overflow="hidden";i=0;tr.scrollLeft=0;upd()};
+ $("howBtn").onclick=show;
+ let seen=false,has=false;try{seen=localStorage.getItem("bbg_intro_seen")==="1";const d=JSON.parse(localStorage.getItem("boozebegone_v2")||"null");has=!!(d&&d.log&&Object.keys(d.log).length)}catch(e){}
+ if(!seen&&!has)show();
+ window.__showIntro=show;
+})();
 </script>
 <script>
 (function(){
