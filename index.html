@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booze Be Gone</title>
+<meta name="description" content="Track sober days, money saved and what's healing in your body. Keep it happy, not habit-y.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#00463c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Booze Be Gone">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://boozebegone.github.io/">
+<meta property="og:title" content="Booze Be Gone">
+<meta property="og:description" content="Keep it happy, not habit-y. Track sober days, money saved and what's healing in your body.">
+<meta property="og:image" content="https://boozebegone.github.io/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://boozebegone.github.io/thumb.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, steady, one paragraph a day
+   IDEA: a daily log page, one entry per calendar date
+   PICTURE: the list itself, today's entry lit
+   COLOUR and TYPE: deep green header, white, lime for sober, coral for a slip; Inter Tight + Inter
+   LAYOUT: single calm column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1512);--ink:light-dark(#14201b,#e9f1ec);--mut:light-dark(#5b6b64,#9db0a7);--line:light-dark(#e3e9e6,#22302a);--card:light-dark(#f4f7f5,#141f1b);--g:#00463c;--lime:#c8ec7a;--coral:#ff6f59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}
+header{background:var(--g);color:#fff;padding:28px 0 22px}
+.brand{font:700 15px "Inter Tight",sans-serif;color:var(--lime);margin:0 0 6px}
+h1{font:700 clamp(30px,7vw,42px)/1.05 "Inter Tight",sans-serif;margin:0 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:15px;color:#cfe3d9}
+.meta input{font:16px Inter,sans-serif;padding:8px 10px;border-radius:8px;border:0;min-height:44px;color:#14201b;background:#fff}
+.meta input[type=number]{width:84px}
+.meta button{min-height:36px;padding:0 12px;border-radius:8px;border:0;font:600 14px Inter,sans-serif}
+.big{font:700 clamp(26px,6vw,34px)/1.1 "Inter Tight",sans-serif;color:var(--lime);margin:4px 0 12px}
+.tally{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.2);border-radius:12px;overflow:hidden;margin:0 0 14px}
+.tally div{background:#00463c;padding:10px 12px}
+.tally b{display:block;font:700 clamp(20px,5vw,26px)/1.1 "Inter Tight",sans-serif;color:#fff;white-space:nowrap}
+.tally span{font-size:13px;color:#cfe3d9}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.pwabar{display:flex;align-items:center;gap:12px;background:#c8ec7a;color:#00382f;padding:10px 14px;font:600 14px/1.4 Inter,system-ui,sans-serif}
+.pwabar[hidden]{display:none}
+.pwabar img{width:40px;height:40px;border-radius:10px;flex:none;background:#fff}
+.pwabar .pt{flex:1;min-width:0}
+.pwabar .pt b{display:block;font-size:15px}
+.pwabar button{flex:none;border:0;border-radius:10px;min-height:40px;padding:0 14px;font:700 14px Inter,sans-serif;background:#00463c;color:#fff}
+.pwabar .px{background:transparent;color:#00382f;font-size:22px;padding:0 6px;min-width:40px}
+.shr{display:inline-block;width:14px;height:16px;vertical-align:-2px;margin:0 2px}
+</style>
+<div class="pwabar" id="instBar" hidden><img src="icon-192.png" alt=""><div class="pt"><b>Get the app on your home screen</b><span id="instTxt"></span></div><button id="instBtn" hidden>Install</button><button class="px" id="instX" aria-label="Dismiss">&times;</button></div>
+<div class="pwabar" id="updBar" hidden><div class="pt"><b>New version ready</b>Tap to get the latest Booze Be Gone.</div><button id="updBtn">Refresh</button></div>
+<style>
+header{padding:16px 0 0;background:transparent}
+.htile{background:linear-gradient(160deg,#005446 0%,#00382f 100%);color:#fff;border-radius:18px;padding:20px 18px 18px;box-shadow:0 10px 30px rgba(0,56,47,.25)}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lg{display:flex;align-items:center;gap:10px;font:700 18px/1 "Inter Tight",sans-serif;color:#c8ec7a;letter-spacing:-.01em}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin-bottom:18px}
+.hgrid .big{margin-bottom:0}
+.hlogo{width:clamp(112px,31vw,290px);height:auto;border-radius:20px;background:#fff;border:3px solid #c8ec7a;box-shadow:0 10px 28px rgba(0,0,0,.35);}
+.brandrow{justify-content:flex-start;flex-wrap:wrap;gap:4px 12px}
+#sync{font-size:12px;color:#a9c8bb;text-align:right}
+header h1{margin:18px 0 2px}
+.hsub{font-size:15px;color:#cfe3d9}
+.tag{flex-basis:100%;font:italic 500 14px/1.3 Inter,sans-serif;color:#cfe3d9;margin-top:-2px}
+header .big{margin:10px 0 14px}
+@media(min-width:560px){.tally{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gapbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(200,236,122,.14);border:1px solid rgba(200,236,122,.35);border-radius:12px;padding:10px 12px;font-size:15px;color:#e9f1ec}
+.gapbar[hidden]{display:none}
+.gapbar button{min-height:38px;border:0;background:#c8ec7a;color:#00382f;font:700 14px Inter,sans-serif;padding:0 14px;border-radius:10px}
+</style>
+<header><div class="wrap"><div class="htile">
+ <div class="hgrid"><div class="htxt">
+ <div class="brandrow"><div class="lg">Booze Be Gone</div><div class="tag">Keep it happy, not habit-y.</div><span id="sync"></span></div>
+ <h1 id="h">Alcohol-free</h1>
+ <div class="hsub" id="sub"></div>
+ <div class="big" id="tot"></div>
+ </div><img class="hlogo" src="logo.jpg" alt="Booze Be Gone logo"></div>
+ <div class="tally"><div><b id="tSkip">0</b><span>drinks skipped</span></div><div><b id="tHad">0</b><span>drinks had</span></div><div><b id="tSlip">0</b><span>boozy days</span></div><div><b id="tCal">0</b><span id="tCalL">calories saved</span></div></div>
+ <div class="gapbar" id="gapbar" hidden><span id="gapTxt"></span><button id="allSober">Mark them Sober</button></div>
+</div></div></header>
+<main class="wrap">
+<style>
+.rec{border:1px solid var(--line);border-radius:14px;padding:18px;margin:20px 0}
+.rec h2{font:700 20px/1.2 "Inter Tight",sans-serif;margin:0}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rbig{font:700 clamp(28px,7vw,40px)/1 "Inter Tight",sans-serif;color:light-dark(#00463c,#c8ec7a);white-space:nowrap}
+.rsub{font-size:14px;color:var(--mut);margin:4px 0 0}
+.fig{position:relative;height:220px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.bars{display:grid;gap:8px;margin-top:14px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;background:#00463c;border-radius:99px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bar .t i{background:#c8ec7a}}
+:root[data-theme=dark] .bar .t i{background:#c8ec7a}
+.bar b{text-align:right;font-weight:600}
+.bnote{margin:2px 0 6px;font-size:15px;color:var(--mut);line-height:1.5}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.warn{font-size:15px;border-left:4px solid var(--coral);background:light-dark(#fff3f0,#2a1714);padding:12px 14px;border-radius:8px;margin:20px 0}
+</style>
+<style>
+.usual{border:1px solid var(--line);border-radius:14px;padding:6px 18px 18px;margin:20px 0;scroll-margin-top:16px}
+.usual summary{cursor:pointer;padding:12px 0;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+.usual summary::-webkit-details-marker{display:none}
+.usual .sl{display:flex;flex-direction:column;gap:3px;min-width:0}
+.usual .sdesc{font-size:14px;color:var(--mut)}
+.usual .ssum{font-size:13px;font-weight:600;color:light-dark(#00463c,#c8ec7a)}
+.sbtn{flex:none;display:inline-flex;align-items:center;gap:4px;font:700 14px Inter,sans-serif;background:#00463c;color:#fff;padding:0 14px;min-height:40px;border-radius:99px}
+.sbtn svg{transition:transform .2s}
+.usual[open] .sbtn svg{transform:rotate(90deg)}
+.usual .sbc,.usual[open] .sbo{display:none}
+.usual[open] .sbc{display:inline}
+.usual .st1{font:700 20px/1.2 "Inter Tight",sans-serif}
+.usual .sh{font:700 16px/1.2 "Inter Tight",sans-serif;margin:18px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
+.usual .dl1{display:flex;align-items:center;gap:10px;font-size:15px}
+.usual select{font:16px Inter,sans-serif;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.dws{display:flex;flex-wrap:wrap;gap:6px}
+.dwb{width:44px;height:44px;padding:0;border-radius:50%;font:700 14px Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--mut)}
+.dwb[aria-pressed=true]{background:#00463c;border-color:#00463c;color:#fff}
+#saveSet{background:#00463c;border-color:#00463c;color:#fff;min-width:110px}
+.usual .tools{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.usual .hint{font-size:15px;color:var(--mut);margin:0 0 6px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.trow .nums{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px}
+.trow label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+.usual input{font:16px Inter,sans-serif;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.usual input[type=number]{width:96px}
+.usual .rm{width:44px;padding:0;font-size:22px;align-self:start}
+.tcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.tsel{width:100%;font:600 16px Inter,sans-serif;cursor:pointer}
+.usual .tsum{font-weight:600;margin:12px 0 0}
+#pick{margin-top:12px;font:600 16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--g);background:var(--bg);color:var(--ink);max-width:100%;cursor:pointer}
+.slipbox{margin-top:12px;padding:6px 14px 12px;border-radius:10px;border:1.5px solid var(--coral)}
+.slipbox .step{justify-content:flex-start}
+.slipbox .tn{flex:1;min-width:0;overflow-wrap:anywhere}
+.slipbox .sq{margin:8px 0 2px;font-weight:600}
+.spick{margin-top:12px;font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+.slipbox .tot{margin:10px 0 0;font-size:15px;color:var(--mut)}
+</style>
+ <details class="usual" id="usual"><summary><span class="sl"><span class="st1">Your setup</span><span class="sdesc">Your start date, how much you usually drink, and your info. Tap to change.</span><span class="ssum" id="setsum"></span></span><span class="sbtn"><span class="sbo">Edit</span><span class="sbc">Done</span> <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
+  <h3 class="sh">Start date</h3>
+  <label class="dl1">Day 1 <input type="date" id="start"></label>
+  <h3 class="sh">Your usual drinking day</h3>
+  <p class="hint" style="margin-bottom:8px">Which days did you usually drink?</p>
+  <div class="dws" id="dws" role="group" aria-label="Usual drinking days"></div>
+  <p class="hint" style="margin:14px 0 6px">What did a drinking day look like?</p>
+  <p class="hint">Pick what you drank on a typical drinking day and set how many. Prices and calories fill in with typical amounts; change them to match what you pay and pour. Drinks set to 0 per day only show up when you log a boozy day.</p>
+  <div id="types"></div>
+  <select id="pick" aria-label="Add a drink"></select>
+  <datalist id="dl"></datalist>
+  <p class="tsum" id="tsum"></p>
+  <h3 class="sh">About you <span style="font-weight:400;color:var(--mut)">(optional)</span></h3>
+  <div id="about">
+   <p class="hint">Your weight and sex make the blood alcohol and weight numbers more accurate. Leave them blank and the app uses general averages.</p>
+   <div class="mef"><label>Weight (lb)<input type="number" id="meW" min="0" step="1" inputmode="numeric"></label><label>Sex<select id="meS"><option value="">Prefer not to say</option><option value="m">Male</option><option value="f">Female</option></select></label><label>Age<input type="number" id="meA" min="0" max="120" step="1" inputmode="numeric"></label></div>
+  </div>
+  <div class="tools"><button id="saveSet" type="button">Save</button><button id="reset">Start over</button><span id="rsAsk" hidden style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap">Erase your drinks and every logged day? <button id="rsYes" style="background:#ff6f59;color:#fff">Yes, start over</button><button id="rsNo">Cancel</button></span></div>
+ </details>
+<style>
+.rec2{background:linear-gradient(160deg,#005446 0%,#00382f 100%);color:#fff;border-radius:18px;padding:20px 18px 16px;margin:20px 0;box-shadow:0 10px 30px rgba(0,56,47,.25)}
+.rec2 .rhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.rec2 h2{font:700 20px/1.2 "Inter Tight",sans-serif;margin:0}
+.rec2 .rbig{font:700 clamp(36px,9vw,52px)/1 "Inter Tight",sans-serif;color:#c8ec7a;white-space:nowrap;text-shadow:0 0 24px rgba(200,236,122,.35)}
+.rwhy{margin:10px 0 0;font-size:14px;color:#cfe3d9;line-height:1.5}
+.rwhy summary{cursor:pointer;color:#c8ec7a;font-weight:600;min-height:32px;display:inline-flex;align-items:center}
+.rwhy p{margin:6px 0}.rwhy ul{margin:6px 0;padding-left:1.1em}.rwhy li{margin:4px 0}.rwhy b{color:#fff}
+.rec2 .rsub{font-size:14px;color:#cfe3d9;margin:6px 0 0}
+.rec2 .fig{position:relative;height:250px;margin-top:12px}.rec2 .fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font-size:13px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.1);color:#e9f1ec}
+.chip b{color:#c8ec7a}
+.rec2 .leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#cfe3d9;margin-top:8px}
+.rec2 .leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.rec2 .fine{font-size:13px;color:#a9c8bb;margin:10px 0 0}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pl 2.2s ease-out infinite}
+@keyframes pl{from{transform:scale(1);opacity:.7}to{transform:scale(3.2);opacity:0}}
+.sec{border:1px solid var(--line);border-radius:18px;padding:18px;margin:20px 0}
+.sec>h2{font:700 22px/1.2 "Inter Tight",sans-serif;margin:0}
+.sec .sub{font-size:14px;color:var(--mut);margin:4px 0 0;line-height:1.45}
+.bng{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.bn{border-radius:14px;padding:14px;background:light-dark(#f1f7ee,#15221d);position:relative;overflow:hidden}
+.bn svg{width:22px;height:22px;color:light-dark(#00463c,#c8ec7a);display:block;margin-bottom:8px}
+.bn b{display:block;font:700 clamp(22px,5vw,28px)/1.05 "Inter Tight",sans-serif;color:light-dark(#00463c,#c8ec7a)}
+.bn span{display:block;font-size:13px;color:var(--mut);margin-top:4px;line-height:1.35}
+.bn button{margin-top:8px;min-height:36px;font-size:13px;padding:0 10px}
+.next{margin-top:14px;border-radius:14px;padding:14px;background:#c8ec7a;color:#00382f}
+.next .nt{font:700 17px/1.3 "Inter Tight",sans-serif}
+.next .nb{height:8px;border-radius:99px;background:rgba(0,56,47,.18);margin-top:10px;overflow:hidden}
+.next .nb i{display:block;height:100%;background:#00463c;border-radius:99px}
+.next .ns{font-size:13px;margin-top:6px}
+details.me{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+details.me summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center;color:light-dark(#00463c,#c8ec7a)}
+.mef{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:6px}
+.mef label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+.mef input,.mef select{font:16px Inter,sans-serif;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.mef input{width:110px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:14px;align-items:start}
+details.bc{border-radius:14px;background:light-dark(#f6f9f7,#121c18);border:1px solid var(--line)}
+details.bc[open]{border-color:light-dark(#00463c,#c8ec7a)}
+details.bc summary{list-style:none;display:grid;grid-template-columns:42px minmax(0,1fr) 46px;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;min-height:64px}
+details.bc summary::-webkit-details-marker{display:none}
+.ib{width:42px;height:42px;border-radius:12px;background:#00463c;color:#c8ec7a;display:grid;place-items:center}
+.ib svg{width:22px;height:22px}
+.bc .nm{font:700 16px/1.2 "Inter Tight",sans-serif}
+.bc .hl{font-size:13px;color:var(--mut);line-height:1.35;margin-top:2px}
+.ring{width:46px;height:46px;position:relative}
+.ring svg{width:46px;height:46px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 12px "Inter Tight",sans-serif}
+.bc .bd{padding:0 14px 14px}
+.bc dt{font-size:12px;font-weight:600;letter-spacing:.02em;color:light-dark(#00463c,#c8ec7a);margin-top:10px}
+.bc dd{margin:2px 0 0;font-size:15px;line-height:1.5}
+.bc .nx{margin-top:12px;font-size:13px;padding:8px 10px;border-radius:10px;background:light-dark(#eef8dd,#1c2a17)}
+.labs{display:grid;gap:8px;margin-top:14px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-radius:12px;background:light-dark(#f6f9f7,#121c18)}
+.lab b{font:700 16px "Inter Tight",sans-serif}
+.lab .ld{grid-column:1/-1;font-size:14px;color:var(--mut);line-height:1.45}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap;align-self:start}
+.pill.e{background:light-dark(#fff3d6,#3a2f12);color:light-dark(#7a5300,#ffd166)}
+.pill.i{background:light-dark(#e3f4ec,#173328);color:light-dark(#00634f,#9be3c4)}
+.pill.n{background:#c8ec7a;color:#00382f}
+</style>
+ <style>
+.stk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.sk{border-radius:14px;padding:14px 10px;background:light-dark(#f1f7ee,#15221d);text-align:center}
+.sk b{display:block;font:700 clamp(26px,7vw,34px)/1 "Inter Tight",sans-serif;color:light-dark(#00463c,#c8ec7a)}
+.sk span{display:block;font-size:13px;color:var(--mut);margin-top:4px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 10px;margin-top:16px}
+.bdg{text-align:center;font-size:12px;line-height:1.3;color:var(--mut)}
+.med{width:62px;height:62px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font:700 19px/1 "Inter Tight",sans-serif;background:radial-gradient(circle at 35% 30%,#eaffad,#c8ec7a 45%,#8fbf3a);color:#00382f;border:3px solid #00463c;box-shadow:0 4px 12px rgba(0,56,47,.28)}
+.med svg{width:26px;height:26px}
+.bdg b{display:block;font-size:13px;color:var(--ink)}
+.bdg.lock .med{background:light-dark(#eef2f0,#1b2622);color:light-dark(#9aa8a2,#5b6b64);border:2px dashed light-dark(#c9d3ce,#34433d);box-shadow:none}
+.bdg.lock b{color:var(--mut)}
+#allB{margin-top:12px}
+.bnext{margin-top:14px;padding:12px 14px;border-radius:12px;background:light-dark(#f1f7ee,#15221d);font-size:15px;line-height:1.45}
+.bnext b{color:light-dark(#00463c,#c8ec7a)}
+.bbar{height:8px;border-radius:99px;background:light-dark(#dbe6df,#22302a);margin-top:8px;overflow:hidden}
+.bbar i{display:block;height:100%;border-radius:99px;background:light-dark(#00463c,#c8ec7a)}
+.brow{display:flex;gap:6px;overflow-x:auto;padding:12px 2px 2px;scroll-snap-type:x mandatory}
+.brow .bdg{flex:none;width:74px;scroll-snap-align:start}
+.brow .med{width:44px;height:44px;font-size:15px;border-width:2px}
+.brow .med svg{width:20px;height:20px}
+.brow .bdg b{font-size:12px}
+.badges[hidden]{display:none}
+.cel{position:fixed;inset:0;background:rgba(0,30,25,.62);display:grid;place-items:center;z-index:100;padding:20px}
+.cel[hidden]{display:none}
+.cel .cc{background:var(--bg);color:var(--ink);border-radius:22px;padding:28px 24px 22px;text-align:center;max-width:340px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:pop .45s ease-out}
+.cel .med{width:112px;height:112px;font-size:34px;border-width:4px}
+.cel .med svg{width:46px;height:46px}
+.cel .k{font-size:13px;font-weight:700;letter-spacing:.06em;color:light-dark(#00463c,#c8ec7a);margin-top:16px}
+.cel h3{font:700 26px/1.15 "Inter Tight",sans-serif;margin:6px 0 8px}
+.cel p{margin:0;color:var(--mut);font-size:15px}
+.cel button{margin-top:20px;background:#00463c;color:#fff;border:0;min-width:140px}
+.bn.wide{grid-column:1/-1;background:linear-gradient(160deg,#005446,#00382f);color:#fff}
+.bn.wide b{color:#c8ec7a}.bn.wide span{color:#cfe3d9}.bn.wide svg{color:#c8ec7a}
+.proj{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:6px}
+.proj div b{font-size:clamp(20px,5vw,26px)}
+</style>
+ <section class="sec" aria-label="Streaks and badges">
+  <h2>Streaks &amp; badges</h2>
+  <p class="sub">A boozy day ends a streak, but sober days and badges always count.</p>
+  <div class="stk"><div class="sk"><b id="sCur">0</b><span>current streak</span></div><div class="sk"><b id="sBest">0</b><span>best streak</span></div><div class="sk"><b id="sTot">0</b><span>sober days</span></div></div>
+  <div class="bnext" id="bnext"></div>
+  <div class="brow" id="brow"></div>
+  <div class="badges" id="badges" hidden></div>
+  <button id="allB" type="button"></button>
+ </section>
+ <div class="cel" id="cel" hidden role="dialog" aria-modal="true" aria-labelledby="celT"><div class="cc"><div class="med" id="celM"></div><div class="k">BADGE EARNED</div><h3 id="celT"></h3><p id="celD"></p><button id="celOk" type="button">Nice!</button></div></div>
+ <style>
+.pats{display:grid;gap:8px;margin-top:14px}
+.pat{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:light-dark(#f6f9f7,#121c18)}
+.pat .pi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#00463c;color:#c8ec7a}
+.pat .pi svg{width:20px;height:20px}
+.pat.warnp .pi{background:#ff6f59;color:#fff}
+.pat p{margin:0;font-size:15px;line-height:1.45}
+</style>
+ <section class="sec" aria-label="Patterns">
+  <h2>Patterns</h2>
+  <p class="sub">What your log is showing so far. These update as you log more days.</p>
+  <div class="pats" id="pats"></div>
+ </section>
+ <section class="rec2" aria-label="Body recovery">
+  <div class="rhead"><h2>Body recovery</h2><div class="rbig" id="rNow"></div></div>
+  <p class="rsub" id="rSub"></p>
+  <details class="rwhy"><summary>What does this % mean?</summary>
+   <p>It's an estimate of how far your body has come back toward where it would be if you didn't drink. 100% means back to normal.</p>
+   <ul>
+    <li><b>10 parts of your body,</b> averaged: liver, blood, sleep, brain and mood, heart and blood pressure, gut, hormones, skin, immune system, and weight and blood sugar.</li>
+    <li><b>Each heals at its own pace.</b> Gut and sleep bounce back in about a week, liver and heart in a few weeks, and blood and brain over a couple of months.</li>
+    <li><b>Your starting point</b> depends on how many days a week you used to drink. An everyday drinker starts near 0%. A weekend drinker starts higher.</li>
+    <li><b>Every sober day</b> moves each part closer to 100%. A boozy day knocks it back a little, more for more drinks.</li>
+   </ul>
+   <p>See each part's own % in "Inside your body" below. It's a guide based on typical recovery timelines, not a medical test.</p>
+  </details>
+  <div class="fig"><svg id="rSvg" role="img" aria-label="Estimated body recovery by day, with the next 30 days projected"></svg></div>
+  <div class="leg"><span><i style="background:#c8ec7a"></i>Recovery so far</span><span><i style="background:transparent;border:1.5px dashed #c8ec7a"></i>Next 30 days if you stay sober</span><span><i style="background:#ff6f59"></i>Boozy days (drinks)</span></div>
+  <div class="chips" id="rChips"></div>
+  <p class="fine">Estimate from typical recovery timelines for daily drinkers, not a medical measurement. Blood work from your doctor is the real scorecard.</p>
+ </section>
+ <section class="sec" aria-label="By the numbers">
+  <h2>By the numbers</h2>
+  <p class="sub">What staying sober has spared your body so far.</p>
+  <div class="bng" id="bnums"></div>
+  <div class="next" id="nextUp"></div>
+ </section>
+ <section class="sec" aria-label="Inside your body">
+  <h2>Inside your body</h2>
+  <p class="sub" id="ibSub">Tap a card to see what's happening now, what you might notice, and what comes next.</p>
+  <div class="cards" id="bcards"></div>
+ </section>
+ <section class="sec" aria-label="What blood work would show">
+  <h2>What your blood work would show</h2>
+  <p class="sub">The lab numbers that usually move after you stop drinking. Bring this list to your doctor.</p>
+  <div class="labs" id="labs"></div>
+ </section>
+ <div class="warn" id="wdw"><b>Days 1–3:</b> if you've been drinking heavily every day, stopping cold can cause seizures or DTs. Talk to a doctor before you stop or on Day 1. Go to the ER for confusion, hallucinations, a seizure or shaking you can't control.</div>
+<style>
+.day{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px;scroll-margin-top:16px}
+.day.today{border:2px solid var(--g);box-shadow:0 4px 18px rgba(0,70,60,.12)}
+.day.past{background:var(--card)}
+details.day.logged{padding:0 18px}
+details.day.logged>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px;font-size:15px}
+details.day.logged>summary::-webkit-details-marker{display:none}
+details.day.logged[open]{padding-bottom:18px}
+details.day.logged[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+.md{font-weight:700;min-width:6.6em}
+.mc{font:700 12px/1 Inter,sans-serif;padding:5px 9px;border-radius:99px;flex:none}
+.mc.s{background:#00463c;color:#fff}
+.mc.b{background:light-dark(#ffe3dd,#3a1d18);color:light-dark(#b2361f,#ff8f7d)}
+.ms{color:var(--mut);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mx{width:10px;height:10px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:-4px 4px 0;flex:none;transition:transform .2s}
+details.day.logged[open] .mx{transform:rotate(225deg);margin-top:4px}
+details.day.logged{margin-bottom:8px}
+.day.open{border:2px dashed #e0a800;background:light-dark(#fffaf0,#221d10)}
+.cu{display:flex;flex-direction:column;gap:2px;background:#ffd166;color:#14201b;border-radius:14px;padding:14px 16px;margin:6px 0 12px;scroll-margin-top:16px}
+.cu b{font:700 18px/1.25 "Inter Tight",sans-serif}
+.cu span{font-size:14px}
+.dt{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.dt b{font:700 20px/1.2 "Inter Tight",sans-serif}
+.dt span{font-size:14px;color:var(--mut);white-space:nowrap}
+.day p{margin:8px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on.s{background:var(--g);border-color:var(--g);color:#fff}
+button.on.d{background:var(--coral);border-color:var(--coral);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.set{margin-top:12px;padding:12px 14px;border-radius:10px;background:light-dark(#fff3f0,#2a1714);font-size:16px}
+.set b{color:light-dark(#b8341f,#ff9a88)}
+.money{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:15px;color:var(--mut)}
+.money b{color:light-dark(#00463c,#c8ec7a);font-weight:600}
+.step{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:16px}
+.step button{width:44px;padding:0;font-size:20px}
+.step output{min-width:2ch;text-align:center;font:700 20px "Inter Tight",sans-serif}
+.feel{margin-top:12px;padding:10px 12px;border-radius:10px;background:light-dark(#eef7e3,#1a2a1f);border-left:4px solid #c8ec7a;font-size:15px;line-height:1.5}
+.feel b{display:block;font:700 12px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:light-dark(#00463c,#c8ec7a);margin-bottom:3px}
+details.imp{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details.imp summary{font-weight:600;cursor:pointer;min-height:32px;color:light-dark(#00463c,#c8ec7a)}
+details.imp ul{margin:8px 0 0;padding-left:1.1em}
+details.imp li{margin:6px 0}
+.foot{font-size:13px;color:var(--mut);margin:20px 0 40px}
+.fx-p{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:99;animation:fly .9s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+.fx-f{position:fixed;pointer-events:none;z-index:99;font:700 17px "Inter Tight",sans-serif;color:#00463c;background:#c8ec7a;padding:4px 12px;border-radius:99px;white-space:nowrap;transform:translate(-50%,0);animation:up 1.2s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-60px);opacity:0}}
+.day.pop{animation:pop .5s ease-out}
+@keyframes pop{40%{transform:scale(1.02)}}
+.cf{position:fixed;top:0;left:0;width:8px;height:13px;border-radius:2px;pointer-events:none;z-index:100;will-change:transform}
+.cf-t{position:fixed;left:50%;top:18px;z-index:101;transform:translate(-50%,-140%);background:linear-gradient(160deg,#005446,#00382f);color:#fff;border:2px solid #c8ec7a;border-radius:18px;padding:12px 22px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.35);pointer-events:none;width:max-content;max-width:92vw;transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
+.cf-t.on{transform:translate(-50%,0)}
+.cf-t b{display:block;font:700 22px/1.15 "Inter Tight",sans-serif;color:#c8ec7a}
+.cf-t span{font-size:14px;color:#cfe3d9}
+.day.party{animation:party 1.2s ease-out;box-shadow:0 0 0 3px #c8ec7a,0 0 28px rgba(200,236,122,.7)}
+@keyframes party{0%{transform:scale(1)}15%{transform:scale(1.04) rotate(-.6deg)}30%{transform:scale(1.02) rotate(.6deg)}45%{transform:scale(1.03)}100%{transform:scale(1)}}
+.sk.glow{animation:skg 1.6s ease-out}
+@keyframes skg{0%,60%{box-shadow:0 0 0 3px #c8ec7a,0 0 24px rgba(200,236,122,.8)}100%{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.fx-p,.fx-f{display:none}}
+@media (prefers-reduced-motion:reduce){.cf{display:none}.day.party{animation:none}}
+</style>
+ <div id="list"></div>
+ <p class="foot">General timeline from medical and recovery sources; everyone heals at a different pace. A new day appears each day. Your log is saved in this browser on this device only.</p>
+</main>
+<script>
+{
+const P=[
+"Your blood alcohol hits zero today and your blood sugar starts to level out. If you've been drinking daily, your brain has been leaning on alcohol, so expect to feel anxious, restless or shaky, and tonight's sleep will probably be bad. That's withdrawal starting, and it's the reason Day 1 is the day to call your doctor.",
+"Your brain chemistry is rebalancing now that alcohol is gone. This is the start of the highest-risk stretch: sweats, a fast heartbeat and irritability are common. Your body is already flushing out the toxins alcohol left behind.",
+"For heavy drinkers, seizures and DTs are most likely 48 to 72 hours in, which makes today the hardest day for most people. Get through it and the worst is very likely over.",
+"Withdrawal starts to ease. The shakes fade, your appetite comes back, and your body starts taking in nutrients that daily drinking was blocking.",
+"Alcohol dehydrates you, and your fluid balance is now back to normal. Your face looks less puffy, the headaches ease, and your blood pressure starts drifting down.",
+"Your stomach lining is calming down without alcohol hitting it every day. Heartburn and acid reflux drop off noticeably.",
+"One week. Deep REM sleep is starting to come back, so you may have vivid dreams, even dreams about drinking, which are normal. Check the tally up top to see how many drinks you've already skipped.",
+"Your brain is hunting for the quick reward alcohol used to give it, so sugar cravings are common right now. Your blood sugar is steadier than it's been in a long time.",
+"The brain fog is lifting as inflammation goes down. Mornings feel clearer and your thinking feels quicker.",
+"Your liver is clearing the fat that built up from drinking. It's one of the fastest organs to recover, and it's well underway even though you can't feel it.",
+"Your skin is better hydrated and less inflamed. Under-eye bags and redness in your face are shrinking.",
+"Daily drinks can add up to hundreds or even thousands of calories, sometimes a full meal or two. Without them your weight starts moving and your belt may feel a little looser.",
+"Your mood is steadier. The anxiety from withdrawal is mostly gone and mood swings are smoothing out.",
+"Two weeks. Your sleep is noticeably better, reflux is mostly gone, and you wake up more rested on the same hours. The biggest physical hump is behind you.",
+"No more evening drinks means no more morning drag. You have more energy early and getting going is easier.",
+"Your focus and short-term memory keep improving. You'll have fewer \"what was I doing?\" moments and detailed work comes easier.",
+"Alcohol weakens your immune cells, and they're working properly again. Expect fewer colds and faster healing.",
+"For most heavy drinkers, blood pressure is measurably lower by now. That takes real strain off your heart and blood vessels.",
+"Triglycerides (fats in your blood) are dropping now that daily alcohol is gone. You won't feel it, but it's a real win for your heart.",
+"Evenings are starting to feel normal. Cravings come less often and don't last as long.",
+"Three weeks. Your resting heart rate is lower and the drinking habit is clearly weaker. Many people say this is when it stops feeling like a fight.",
+"Hormone levels and libido often improve once heavy drinking stops. Your energy and drive are up.",
+"Inflammation keeps falling, so your joints ache less and your gout risk is lower. Mornings feel easier on your body.",
+"Liver enzymes like GGT, which run high in heavy drinkers, are heading back toward normal. Blood work would show it.",
+"Your body handles blood sugar better: studies show insulin resistance improves after a month off alcohol. You'll have steadier energy all day.",
+"Research shows growth factors linked to cancer drop after about a month without alcohol. You can't feel this one, but it matters long term.",
+"You're sleeping through the night with fewer 3 AM wake-ups. You wake up actually rested.",
+"In early sobriety the brain starts rebuilding volume and connections. Your thinking is clearer and decisions come easier.",
+"Most of this month's big changes are locked in, and you feel more in control than you did on Day 1. Consider asking your doctor for blood work so you can see your numbers.",
+"One month. Less liver fat, lower blood pressure, better sleep, weight coming off, weaker cravings. Take a minute to notice how far you've come, then decide what the next 30 look like."
+];
+const M={
+35:"Five weeks. Your body has adjusted to running without alcohol. Energy, sleep and mood are your new normal instead of good days here and there.",
+42:"Six weeks. For many people mild fatty liver can clear up in 4 to 6 weeks without alcohol. Your liver numbers should look much better than they did on Day 1.",
+50:"Fifty days. Cravings are usually short and rare now, and when one shows up you know it will pass.",
+60:"Two months. Your blood pressure has settled lower, your skin looks healthier, and your sleep follows a normal pattern most nights. Your anxiety level is well below where it was when you were drinking.",
+75:"Seventy-five days. The brain's reward system keeps rebalancing, so ordinary things like a good meal, a workout or time with people you care about feel more satisfying.",
+90:"Three months. This is a major milestone: the brain's reward chemistry has largely rebalanced, most of the fog is gone, and your risk of going back to drinking is much lower than in the first month.",
+100:"One hundred days. Look at the tally up top: that's a lot of drinks, money and calories you didn't spend.",
+120:"Four months. Red blood cells live about 120 days, so your blood has fully replaced itself since you quit. Every cell in it was made without alcohol in your system.",
+150:"Five months. Weight, waistline, blood pressure and resting heart rate have usually all moved the right way by now.",
+180:"Six months. For a liver without cirrhosis, inflammation has largely calmed down and liver tests are often back in the normal range. Memory and focus keep improving.",
+270:"Nine months. Your immune system, sleep and mood are steady. Good time for a full checkup to compare against where you started.",
+365:"One year. Your risk of heart disease is lower, cancer risk is starting to come down, and a liver without cirrhosis can be largely healed."
+};
+const G1=[
+"Your liver keeps clearing leftover fat and your energy stays more even through the day.",
+"Sleep keeps getting deeper and more regular, and you're waking up rested more often than not.",
+"Your blood pressure and resting heart rate keep easing down, taking strain off your heart.",
+"Your brain keeps rebuilding the connections heavy drinking wore down, so focus and memory keep sharpening.",
+"Inflammation keeps dropping, so joints and muscles recover faster after a long day or a workout.",
+"Your blood sugar control keeps improving, which means fewer energy crashes in the afternoon.",
+"Mood is steadier and stress hits a little softer without alcohol amplifying it.",
+"Your immune system keeps strengthening, so you get sick less often and recover faster."
+];
+const G2=[
+"Another day of your liver, heart and brain working without alcohol. The gains from the first months keep holding and building.",
+"Your sleep, energy and mood are stable. Not drinking is becoming just how you live.",
+"Long-term risks for heart disease, liver disease and several cancers keep moving in the right direction every day you stay off alcohol.",
+"Your body is no longer repairing alcohol damage; it's maintaining and improving. Keep stacking days.",
+"Clearer thinking and steadier moods are the norm now, not the exception."
+];
+function para(i){
+ const n=i+1;
+ if(i<30)return P[i];
+ if(M[n])return M[n];
+ if(n>365&&n%365===0)return `${n/365} years alcohol-free. Your long-term risks for heart disease, liver disease and alcohol-related cancers keep dropping, and every year makes the habit less likely to come back.`;
+ if(n<=90)return G1[i%G1.length];
+ return G2[i%G2.length];
+}
+function setback(i,n){
+ const d=n===1?"one drink":n+" drinks", h=n===1?"about an hour":"about "+n+" hours";
+ const heavy=n>=4?" At this amount, expect sleep, blood pressure and blood sugar to take a hit for a day or two, and heavy nights that repeat can rebuild dependence fast.":"";
+ if(i<5)return `<b>What ${d} set back:</b> drinking during withdrawal can restart it. Symptoms can come back 6–24 hours later, and each time you go through withdrawal it tends to get worse. Tell your doctor, and count Day 1 again from your next full day without a drink.`;
+ if(i<14)return `<b>What ${d} set back:</b> alcohol blocks REM sleep, so tonight's sleep gets worse and tomorrow starts groggy. Your liver spends ${h} clearing the alcohol instead of clearing fat, and cravings can get louder for a day or two.${heavy} What you've healed so far isn't lost; get back on it tomorrow.`;
+ if(i<90)return `<b>What ${d} set back:</b> after two weeks off, your tolerance has dropped, so ${d} will hit harder than you'd expect. You'll lose tonight's deep sleep and your liver loses ${h} of recovery work.${heavy} Your blood pressure and liver gains hold, so back on track tomorrow.`;
+ return `<b>What ${d} set back:</b> your tolerance is low now, so ${d} will hit hard. Tonight's deep sleep takes the hit and your liver spends ${h} clearing it.${heavy} One slip doesn't undo months of healing; the bigger risk is that it makes the next drink easier, so get right back on track tomorrow.`;
+}
+const $=id=>document.getElementById(id);
+const K="boozebegone_v2",K1="boozebegone_v1";
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nid=()=>Math.random().toString(36).slice(2,9);
+const PRE=[
+["Beers & seltzers",[["Light beer (12 oz)",6,105],["Light beer tall can (16 oz)",8,140],["Regular beer (12 oz)",7,150],["Regular beer tall can (16 oz)",9,200],["IPA or craft beer (12 oz)",8,200],["IPA or craft beer tall can (16 oz)",10,265],["Hard seltzer (12 oz)",6,100],["Hard seltzer tall can (16 oz)",8,135],["Hard cider (12 oz)",7,200]]],
+["Wine",[["Red wine (5 oz glass)",11,125],["Red wine large pour (9 oz)",18,225],["White wine (5 oz glass)",11,120],["White wine large pour (9 oz)",18,215],["Champagne or prosecco (5 oz)",12,120]]],
+["Liquor",[["Shot of liquor (1.5 oz)",8,100],["Double shot (3 oz)",14,200],["Whiskey or bourbon (2 oz pour)",10,140],["Double whiskey or bourbon (4 oz)",18,280],["Bourbon on the rocks (2 oz)",10,140],["Double bourbon on the rocks (4 oz)",18,280]]],
+["Mixed drinks",[["Vodka soda",9,100],["Double vodka soda",13,200],["Rum and Coke",9,185],["Double rum and Coke",13,285],["Gin and tonic",10,170],["Double gin and tonic",14,270],["Moscow mule",12,180],["Double Moscow mule",16,280],["Old fashioned",14,180],["Double old fashioned",20,280],["Margarita",12,270],["Double margarita",16,370],["Mojito",12,200],["Double mojito",16,300],["Long Island iced tea",13,280],["Double Long Island iced tea",18,480],["Piña colada",13,450],["Double piña colada",17,550]]]
+];
+const PFLAT=PRE.flatMap(g=>g[1]);
+const pickOpts=lab=>`<option value="">${lab}</option>`+PRE.map(g=>`<optgroup label="${g[0]}">${g[1].map(d=>`<option value="${d[0]}">${d[0]} · $${d[1]} · ${d[2]} cal</option>`).join("")}</optgroup>`).join("")+`<option value="__custom">Something else (type your own)</option>`;
+const DEF=()=>[];
+let st={start:ymd(new Date()),log:{},types:DEF()};
+try{const s2=JSON.parse(localStorage.getItem(K)||"null");
+ if(s2&&s2.start&&Array.isArray(s2.types))st=Object.assign(st,s2);
+ else{const o=JSON.parse(localStorage.getItem(K1)||"null");
+  if(o&&o.start){st.start=o.start;if(o.dpd>0)st.types=[{id:nid(),n:"Drinks",q:o.dpd,c:o.cpd||0,k:o.kpd||0}];
+   const t0=st.types[0].id;for(const k in o.log||{}){const v=o.log[k];st.log[k]=v>0?{[t0]:v}:0}}}}catch(e){}
+const usd=v=>"$"+Math.round(v).toLocaleString();
+const fmtN=n=>Number.isInteger(n)?n.toLocaleString():(+n).toFixed(1);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st));$("sync").textContent="Saved on this device"}catch(e){$("sync").textContent="This browser can't save; your log resets when you close it"}};
+const dOf=i=>{const d=new Date(st.start+"T00:00:00");d.setDate(d.getDate()+i);return d};
+const tIdx=()=>Math.round((new Date(ymd(new Date())+"T00:00:00")-new Date(st.start+"T00:00:00"))/864e5);
+const tById=id=>st.types.find(t=>t.id===id);
+const isSlip=v=>!!v&&typeof v==="object";
+const sumLog=(i,f)=>{const v=st.log[i];if(!isSlip(v))return 0;let s=0;for(const k in v){const t=tById(k);s+=v[k]*f(t,k)}return s};
+const had=i=>sumLog(i,()=>1),hadCost=i=>sumLog(i,(t,k)=>{const o=st.px&&st.px[i]&&st.px[i][k];return o!=null?+o:(t?+t.c||0:0)}),hadCal=i=>sumLog(i,t=>t?+t.k||0:0);
+const DWN=["S","M","T","W","T","F","S"],DWL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const dw=()=>{if(!Array.isArray(st.dw)||st.dw.length!==7)st.dw=[1,1,1,1,1,1,1];return st.dw};
+const nDW=()=>dw().filter(Boolean).length||7;
+const isDD=i=>!!dw()[dOf(i).getDay()];
+const base=()=>st.types.reduce((a,t)=>{const q=+t.q||0;return{q:a.q+q,c:a.c+q*(+t.c||0),k:a.k+q*(+t.k||0)}},{q:0,c:0,k:0});
+const FEEL=[
+"The first night is mostly habit. You might reach for a drink around your usual time. Swap in something fizzy and cold, and tomorrow you wake up hangover-free.",
+"Possibly a little cranky or craving sugar. That's your blood sugar finding its footing. Have the dessert; it's a fair trade.",
+"Sleep might be choppy tonight. Your brain is recalibrating, and it gets easier from here.",
+"Waking up a bit clearer? Mornings start to feel less like a negotiation.",
+"You might notice you're less snappy before coffee. Your family might notice first.",
+"Food may taste better. Alcohol dulls taste buds, and they're starting to wake up.",
+"One week. More steady energy in the afternoon and fewer crashes. People often say they feel lighter.",
+"You might feel a little bored in the evening. That's the old routine looking for something to do. A walk, a show, or an early night all count.",
+"Your face may look a little less puffy in the mirror. Less alcohol means less water retention.",
+"Dreams getting vivid? That's REM sleep coming back after being cut short by drinking.",
+"You might catch yourself thinking more clearly in meetings, quicker on the follow-up.",
+"Weekend plans can feel weird without a drink. You'll remember the whole night, though, and that's a nice change.",
+"Heartburn and that sour-stomach feeling may be easing up. Your gut lining is healing.",
+"Two weeks. Eyes look clearer and skin is getting more hydrated. You might notice it in photos.",
+"You might feel a quiet confidence today. You've proven to yourself you can do this.",
+"Cravings come in waves now instead of all evening. Each one passes in about 15 minutes.",
+"You might be hungrier at breakfast. That's normal; your appetite is resetting to real food.",
+"You might wake up before your alarm and actually feel rested.",
+"Patience may come a little easier. Small annoyances don't hit as hard.",
+"You might notice your workouts feel stronger. Your muscles recover better without alcohol.",
+"Three weeks in. Sunday nights may feel calmer, with less of that low-grade dread.",
+"Your wallet is fatter than last month. Notice what you're spending on instead.",
+"You might feel more present with your kids or your partner, and they may notice too.",
+"Blood pressure tends to drop in the first month. You might just feel calmer without knowing why.",
+"You might notice fewer late-night snack runs. Alcohol drives the 10 PM munchies.",
+"Friday may feel different: more energy for the weekend and less recovery time.",
+"You might feel sharper on the golf course or behind the wheel. Reaction time improves.",
+"Some people get a dip around now, a \"this is boring\" feeling. It passes, and the good stuff keeps stacking.",
+"Your liver is noticeably less fatty than a month ago. You can't feel it, but it's working.",
+"One month. Steadier mood, and pants may fit a little looser. You might feel proud. You should.",
+"You might feel more motivated to tackle the thing you've been putting off.",
+"Notice how much more you get done on Saturday mornings?",
+"You might be sleeping through the night more often. No 3 AM wake-ups when the alcohol wears off.",
+"Your skin may look brighter. More water and better sleep show up on your face.",
+"Social events may feel easier now. Ordering a soda water with lime is a skill, and you've got it.",
+"You might notice fewer colds. Your immune system has its full crew back.",
+"Your resting heart rate may be lower than when you started. Check your watch.",
+"You might feel more comfortable saying no. It gets easier every time.",
+"Memory may feel sharper. Names, details and conversations stick better.",
+"You might notice less anxiety in the mornings. Alcohol rebound anxiety is fading.",
+"Your stomach may feel flatter. Less bloat, less inflammation.",
+"You might feel like you have more hours in the day. You kind of do.",
+"About six weeks in. People may start saying you look good. Take the compliment.",
+"You might enjoy an evening at home more than you expected.",
+"Cravings may be rare now. When one shows up, it's more of a thought than a pull.",
+"You might feel more even through the week, without the Monday slump.",
+"Your digestion is probably more regular. Your gut bacteria are rebalancing.",
+"You might notice you're more patient in traffic. Small wins.",
+"Your energy is more consistent from morning to night.",
+"You might feel like yourself again, or like a better version.",
+"Over seven weeks. Your liver enzymes are likely heading back toward normal.",
+"You might be thinking about what to do with the money you've saved.",
+"Deeper sleep means less afternoon coffee. You might be drinking half as much.",
+"You might notice you laugh more easily.",
+"Hydration is better, so headaches may be less frequent.",
+"You might be surprised how little you think about drinking now.",
+"Eight weeks in. Your brain's reward system is rebalancing, and everyday things feel more satisfying.",
+"You might find you're better at listening. Being fully there is a gift.",
+"Your skin may be clearer, with fewer flare-ups and less redness.",
+"You might feel more in control of your schedule and your choices.",
+"Two months. You might feel genuinely calm in a way that's hard to describe.",
+"You might be setting new goals, ones that felt out of reach before.",
+"Your heart is working less hard. Steady rhythm, lower pressure.",
+"You might notice your mood doesn't swing as much over the week.",
+"Weekend mornings may be your favorite time now.",
+"You might feel more creative. A clear head makes room for new ideas.",
+"Your blood sugar is steadier, so fewer energy crashes after meals.",
+"You might enjoy food more. Flavors are fuller and you notice the good stuff.",
+"Almost ten weeks. Your body may be a few pounds lighter if you've kept the snacks in check.",
+"You might feel more resilient when stress hits.",
+"Your focus may last longer. Fewer tabs open in your head.",
+"You might feel a sense of pride telling someone how long it's been.",
+"Over ten weeks. Your sleep cycles are close to fully restored.",
+"You might notice better balance and coordination.",
+"Your liver has done some serious repair work. Fat levels are much lower.",
+"You might feel more connected to the people around you.",
+"Evenings may feel longer, in a good way. More time to do what you like.",
+"You might be inspiring someone without knowing it.",
+"Your immune system is stronger, so you may bounce back from colds faster.",
+"Over eleven weeks. You might find drinking just isn't on your mind most days.",
+"You might feel lighter on your feet, physically and mentally.",
+"Your brain's gray matter keeps recovering. Thinking may feel quicker.",
+"You might notice you handle surprises with more calm.",
+"Your relationships may feel steadier and more honest.",
+"Twelve weeks in. You might feel like this is just who you are now.",
+"You might notice your clothes fit differently. Less belly, more energy.",
+"Your blood pressure has had three months to settle. Your heart thanks you.",
+"You might feel ready for a bigger challenge.",
+"You might look back at Day 1 and barely recognize how you felt.",
+"Ninety days. Your body has done a full reset. You might feel strong, clear and proud. Keep it happy, not habit-y."
+];
+const FEEL_HEAVY=[
+"The first evening can feel jittery or tense. That's normal for regular drinkers. Stay hydrated and eat something real. If you get the shakes, sweats or a racing heart, call a doctor.",
+"Day two can bring anxiety, sweating or poor sleep. Your body is adjusting. If symptoms get strong, get medical help; there's no prize for toughing it out.",
+"Today is often the hardest day. Restless, edgy, maybe shaky. It usually starts easing after this. Lean on someone if you need to.",
+"The worst is usually behind you now. Sleep may still be rough, but your appetite is coming back.",
+"Shakes and sweats fading? You may feel tired but clearer, like the fog is lifting."
+];
+const FEEL_LATER=[
+"You might notice you've stopped counting days and just live them.",
+"Your energy may feel like it did years ago.",
+"You might enjoy holidays and parties more, and remember all of them.",
+"Your sleep is steady and deep. Mornings come easy.",
+"You might notice you handle stress without reaching for anything.",
+"Your liver is about as healthy as it's been in years.",
+"You might be the one people come to for advice now.",
+"Your heart health keeps improving month by month.",
+"You might feel more like an athlete than you have in a long time.",
+"Your focus and memory keep sharpening.",
+"You might be spending the money you saved on something that lasts.",
+"Your skin, eyes and smile all look healthier.",
+"You might feel calm at the end of a long week instead of wiped out.",
+"You might notice you're more patient with everyone, including yourself.",
+"Your weight may have settled at a healthier spot.",
+"You might feel like drinking is a choice now, not a habit. Happy, not habit-y.",
+"Your blood work would likely look better than it did a year ago.",
+"You might notice you wake up excited for the day.",
+"Your relationships may feel closer and more fun.",
+"You might find a glass at a party feels optional instead of automatic.",
+"Your immune system is doing great. Fewer sick days.",
+"You might feel proud every time you check this app.",
+"Your brain chemistry has had time to fully rebalance.",
+"You might notice how good it feels to be reliable.",
+"You might be thinking about the next goal. Go get it.",
+"Look how far you've come. Keep it rolling."
+];
+const FEEL_BOOZY=[
+"Happy hour, not every hour. Drink a big glass of water before bed and you'll feel the difference in the morning.",
+"One day doesn't erase your progress. Your body keeps most of what it's gained.",
+"Tonight was a choice, not a habit. Tomorrow's a fresh start.",
+"Hope it was a good time. Eat something real before bed; it slows how fast alcohol hits.",
+"You logged it honestly, and that's what makes this work.",
+"Sleep may be lighter tonight. Alcohol knocks you out fast but cuts deep sleep short later in the night.",
+"Your streak paused, but your sober days still count. Every one of them.",
+"Fun, not fuzzy. Alternate each drink with a water and you'll thank yourself tomorrow.",
+"A night out with friends is part of life. Back to the routine tomorrow.",
+"Your liver clears about one drink an hour. Give it a sober day tomorrow to catch up.",
+"No guilt here. Just log it, notice how you feel, keep going.",
+"You might feel warm and relaxed now and a little flat tomorrow. That dip is the alcohol wearing off, not you.",
+"Pace yourself: sip, set it down, talk. The last drink of the night is usually the one you don't need.",
+"Notice what made tonight a drinking night. Knowing your triggers is half the game.",
+"You might wake up thirsty. Alcohol makes your kidneys flush water, so keep a glass by the bed.",
+"Enjoy it. Then let tomorrow be boring in the best way.",
+"Your heart rate may run a little higher tonight. Totally normal, and it settles by morning.",
+"Celebrating something? Good. Celebrations are the moments drinking is for, not every Tuesday.",
+"Think of tonight as a withdrawal from your bank of sober days, not a reset to zero.",
+"You might feel extra hungry later. Alcohol lowers blood sugar, so a snack with protein beats a 1 AM drive-thru.",
+"Keep it happy, not habit-y. One night is happy. The habit is what we're watching.",
+"Remember how good the sober mornings felt? You'll be back there in a day.",
+"Tonight's a good night to set a limit and say it out loud. Saying it makes it stick.",
+"Your skin may look a little puffy tomorrow. Water and sleep fix most of it within a day.",
+"Drinking with people you like beats drinking out of boredom. Sounds like the good kind.",
+"You might snore more tonight. Alcohol relaxes your throat muscles.",
+"Honest logging is a win in itself. Most people just skip the bad-looking days.",
+"Your patterns chart just got smarter. See which day of the week shows up the most.",
+"Tomorrow you might feel a little more anxious than usual. That's rebound from the alcohol, and it fades.",
+"Ending the night with a soda water and lime is a pro move. Nobody can tell.",
+"A boozy day here and there is what social drinking looks like. Strings of them are what we're avoiding.",
+"Your liver handled worse for years. It'll bounce back from tonight quickly.",
+"You might wake up around 3 AM. That's the alcohol wearing off and your body revving back up.",
+"Notice how many drinks you actually wanted versus how many you had. That gap is worth knowing.",
+"Fun night? Good. Let tomorrow be about water, a walk and an early bedtime.",
+"Cheers to the moment. The habit stays gone.",
+"Tonight costs a little sleep quality. Tomorrow's sober night pays it back.",
+"You still saved money this week compared to how you used to drink.",
+"Ever notice the first drink tastes best? That's a good place to stop.",
+"You might feel more emotional tonight. Alcohol turns the volume up on feelings, so big talks can wait.",
+"Your hangover-free morning count will pick right back up tomorrow.",
+"Order the water with the round. Bartenders respect it.",
+"A drink after a hard day makes sense. A walk after a hard day works almost as well, with no morning after.",
+"You're tracking this, which already puts you ahead of most people.",
+"Tomorrow your body will burn through what's left, then go right back to healing.",
+"Your blood sugar may dip overnight. A banana or toast before bed can help.",
+"Drinking with dinner instead of before it slows absorption a lot.",
+"Feeling a little guilty? Don't. You're doing exactly what this app is for: paying attention.",
+"Your best streak is still your best streak. Tonight doesn't touch it.",
+"Tonight's a reminder of how good your sober nights feel by comparison.",
+"You might feel extra tired tomorrow afternoon. A 20-minute nap or a walk outside beats more coffee.",
+"Keep tomorrow light: water, protein and some daylight.",
+"The goal was never zero forever. It's you deciding, not the habit.",
+"Holidays, weddings and big games come with a drink. Enjoy them, then go back to normal.",
+"Your liver works in shifts. Tomorrow's shift is cleanup, so make it a sober one.",
+"You might crave salty or greasy food tomorrow. Eggs and toast do the job better.",
+"Proud of you for logging this one. It's easier to skip it.",
+"Tonight's drinks count. So do the 90% of nights you're crushing it.",
+"Drinking slower means feeling better. Aim for one drink an hour.",
+"You'll sleep, wake up, drink some water and get right back to it.",
+"Social drinking done right: good people, a set limit, a ride home.",
+"You might notice the second drink hits harder than it used to. Lower tolerance is a sign of progress.",
+"Your sober streak will start again tomorrow, and you know how to build one.",
+"Hang out, not hang over. Water now saves tomorrow.",
+"You might feel foggy in the morning. Light exercise clears it faster than lying in bed.",
+"Every boozy day you log teaches the patterns chart something.",
+"Remember tomorrow how tonight felt, good parts and all. That memory helps next time.",
+"One night doesn't undo weeks of better sleep and a happier liver.",
+"Mixing drinks isn't the problem; the amount is. Count drinks, not types.",
+"Tonight was planned or it wasn't. Either way, tomorrow's plan is simple: sober.",
+"You might feel a little low tomorrow. Alcohol borrows tomorrow's good mood, and it comes back by day two.",
+"Drinking at home? Pour smaller. Home pours run about 50% bigger than a bar's.",
+"Your heart and liver are tough. Give them a few sober days and they're back on track.",
+"Think about what you'll do tomorrow morning with a clear head. Plan something good.",
+"Nobody wins every day. The scoreboard is the month, not the night.",
+"You might wake up dehydrated. Electrolytes help more than plain water.",
+"You're allowed to enjoy this. Then you're allowed to feel great tomorrow.",
+"Count the sober days this month, not just today. That number is the real story.",
+"Tip for next time: decide your number before the first drink, not after the third.",
+"You might feel more irritable tomorrow. Give the people around you a heads-up and a smile.",
+"Your progress is a trend line, not a single dot. Tonight's one dot.",
+"Remember: one boozy day is a moment. Three in a row is a pattern.",
+"Fun nights make good stories. The best ones are the ones you remember.",
+"A sober day tomorrow keeps tonight from becoming a habit.",
+"Your body is better at bouncing back now than when you started. That's your sober days at work.",
+"Tonight, try finishing with a glass of water instead of one more round.",
+"You might feel bloated tomorrow. Alcohol irritates the gut, and it calms down within a day or two.",
+"Happy, not habit-y. That's the whole point, and tonight fits it.",
+"You'll look back on this month and the sober days will far outnumber nights like this.",
+"Good night. Water, sleep, and back at it tomorrow."
+];
+const FEEL_AFTER=[
+"Might feel a little foggy this morning. Water, a real breakfast and some fresh air, and you're back on track.",
+"Back at it. A sober day after a boozy one is what keeps it happy, not habit-y.",
+"Sleep might have been lighter last night. An early night tonight resets it.",
+"Hang out, not hang over. Today's the day your body catches up.",
+"You might be a bit thirsty and low on energy. Hydrate and go easy on yourself.",
+"Your liver is cleaning up last night. A sober day lets it finish the job.",
+"Bounce-back day. These matter more than any streak.",
+"Feeling a little off? That's normal after a night out. It passes by tomorrow.",
+"Eggs, toast and a big glass of water. Your body knows what to do from here.",
+"You might feel a little anxious today. It's the alcohol rebound, and it's gone by tonight.",
+"New streak starts today. Day 1 again, but this time you know exactly how it goes.",
+"A walk outside helps more than coffee this morning. Sunlight resets your clock.",
+"Your heart rate is settling back down. By tonight it's back to normal.",
+"Today's sober day is worth double. It keeps last night from becoming a pattern.",
+"You might crave sugar this afternoon. Fruit is a good fix; your blood sugar is leveling out.",
+"Be kind to yourself today. You logged it honestly and you're back.",
+"Tonight's sleep should be deep. Your brain is catching up on the REM it missed.",
+"Drink water steadily today, not all at once. Your body absorbs it better.",
+"Low energy today is temporary. Tomorrow you'll feel like yourself again.",
+"Your mood might be a little flat this morning. It lifts by afternoon.",
+"The best part of a sober day after a boozy one is tomorrow morning. You'll feel it.",
+"Skip the hair of the dog. It only pushes the hangover to tomorrow.",
+"Your skin may look tired today. Water and sleep tonight fix most of it.",
+"Back on the board. Let's stack a few in a row.",
+"Your liver is about 24 hours into cleanup. One more sober day and it's caught up.",
+"You might feel extra thirsty all day. Keep a bottle with you.",
+"Light exercise today helps clear the fog. Nothing intense, just move.",
+"Today's a good day to look at your patterns. What led to last night?",
+"A sober day today means a hangover-free morning tomorrow.",
+"You might be a little short-tempered today. Snack, hydrate and give yourself some grace.",
+"You bounced right back. That's the habit that really matters.",
+"Your sleep schedule might be off. Aim for your normal bedtime tonight.",
+"Last night is logged. Today's a clean slate.",
+"You might feel tired by early afternoon. Plan an easy evening.",
+"The quicker you get back on track, the less last night counts.",
+"Headache? Water and food first. Your body is low on both.",
+"Your gut may be a little upset. Bland food today, normal tomorrow.",
+"Look at your total sober days. Last night barely moves that number.",
+"Today you're building the next streak. Make it a long one.",
+"You might feel more motivated by tonight. Sober evenings after a night out feel great.",
+"Your blood pressure is coming back down. Steady day, steady numbers.",
+"Feeling better than you expected? That's your sober days paying off. You recover faster now.",
+"Remember the morning-after feeling next time you're deciding on one more round.",
+"Today's goal is simple: water, food, an early night.",
+"You might notice how much better sober mornings feel. Hold on to that.",
+"No need to make up for last night. Just keep going.",
+"Your brain is rebalancing today. Small tasks are fine; save the big decisions for tomorrow.",
+"A good day to do something active outdoors. It resets mind and body.",
+"You're back in the green. Keep it rolling.",
+"You might sleep like a rock tonight. Enjoy it.",
+"Your heart and liver are already recovering. Tomorrow you're right where you left off.",
+"Today's a reminder: one night out doesn't define the week.",
+"Hydrate, eat and rest. Classic recovery, and it works.",
+"You might feel extra proud tonight logging a sober day. You should.",
+"Last night was fun. Today is about feeling great.",
+"Your energy comes back faster after every sober day you stack.",
+"A sober day after a boozy one is the strongest move in this app.",
+"Be patient with your body today. It's working hard behind the scenes.",
+"By tonight you'll feel close to normal. By tomorrow, better than normal.",
+"Back to happy, not habit-y. Nice work."
+];
+function feel(i){const v=st.log[i];
+ const bz=k=>isSlip(st.log[k])&&had(k)>0,nth=(n,f)=>{let c=0;for(let k=0;k<=n;k++)if(f(k))c++;return c-1};
+ if(bz(i))return FEEL_BOOZY[nth(i,bz)%FEEL_BOOZY.length];
+const af=k=>k>0&&bz(k-1)&&!bz(k);if(af(i))return FEEL_AFTER[nth(i,af)%FEEL_AFTER.length];
+ const d=i+1;
+ if(d<=5&&baseSD()>=4)return FEEL_HEAVY[d-1];
+ if(d<=FEEL.length)return FEEL[d-1];
+ return FEEL_LATER[(d-FEEL.length-1)%FEEL_LATER.length];
+}
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function burst(el,txt){if(RM||!el)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,C=["#c8ec7a","#00463c","#7fd1ae","#ffd166"];
+ for(let k=0;k<18;k++){const p=document.createElement("i");p.className="fx-p";const a=Math.PI*2*k/18+Math.random()*.3,d=50+Math.random()*60;p.style.cssText=`left:${cx-4}px;top:${cy-4}px;background:${C[k%4]};--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d).toFixed(0)}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),950)}
+ if(txt){const f=document.createElement("div");f.className="fx-f";f.textContent=txt;f.style.left=cx+"px";f.style.top=(r.top-10)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1250)}}
+const CFC=["#c8ec7a","#7fd1ae","#ffd166","#ff8fab","#5ec8ff","#ffffff","#00a37a"];
+function confetti(el){if(RM)return;const W=innerWidth,H=innerHeight,ps=[];
+ const add=(x,y,vx,vy)=>{const d=document.createElement("i");d.className="cf";d.style.background=CFC[Math.random()*CFC.length|0];if(Math.random()<.3){d.style.borderRadius="50%";d.style.height="8px"}document.body.appendChild(d);ps.push({d,x,y,vx,vy,r:Math.random()*360,vr:(Math.random()-.5)*14,w:Math.random()*6})};
+ if(el){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(let k=0;k<70;k++){const e=k%4,t=Math.random();let x,y;if(e===0){x=r.left+t*r.width;y=r.top}else if(e===1){x=r.right;y=r.top+t*r.height}else if(e===2){x=r.left+t*r.width;y=r.bottom}else{x=r.left;y=r.top+t*r.height}
+   const a=Math.atan2(y-cy,x-cx)+(Math.random()-.5)*.6,sp=5+Math.random()*7;add(x,y,Math.cos(a)*sp,Math.sin(a)*sp-3)}}
+ for(let k=0;k<90;k++)add(Math.random()*W,-20-Math.random()*H*.4,(Math.random()-.5)*2,2+Math.random()*3);
+ const t0=performance.now();const step=tt=>{const el2=tt-t0;for(const p of ps){p.vy+=.18;p.vx*=.985;p.x+=p.vx+Math.sin((tt/300)+p.w)*.6;p.y+=p.vy;p.r+=p.vr;p.d.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.r}deg)`;p.d.style.opacity=el2>2600?Math.max(0,1-(el2-2600)/600):1}
+  if(el2<3200)requestAnimationFrame(step);else ps.forEach(p=>p.d.remove())};requestAnimationFrame(step)}
+function party(el,n){confetti(el);if(el){el.classList.remove("party");void el.offsetWidth;el.classList.add("party");setTimeout(()=>el.classList.remove("party"),1300)}
+ const sb=$("sBest")&&$("sBest").closest(".sk");if(sb){sb.classList.remove("glow");void sb.offsetWidth;sb.classList.add("glow")}
+ try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}
+ const msgs=["Keep it happy, not habit-y.","Hang out, not hang over.","You're on fire. Keep it rolling.","Your body is loving this."];
+ const t=document.createElement("div");t.className="cf-t";t.setAttribute("role","status");t.innerHTML=`<b>New best streak: ${n} days!</b><span>${msgs[n%msgs.length]}</span>`;document.body.appendChild(t);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add("on")));setTimeout(()=>t.classList.remove("on"),2800);setTimeout(()=>t.remove(),3400)}
+function countUp(el){if(RM||!el)return;const fin=el.textContent,m=fin.match(/[\d,]+/);if(!m)return;const n=+m[0].replace(/,/g,"");if(!n)return;const t0=performance.now();let last=null;const step=tt=>{if(last!==null&&el.textContent!==last)return;const k=Math.min(1,(tt-t0)/900),e=1-Math.pow(1-k,3);last=k<1?fin.replace(m[0],Math.round(n*e).toLocaleString()):fin;el.textContent=last;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+const IC={
+sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
+bounce:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 3v5h5"/></svg>',
+food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1-3 4-3 7h3"/></svg>',
+liver:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9.5C3 6.5 8 5 13 5s8 1.5 8 4.5S17 19 11.5 19C6 19 3 12.5 3 9.5z"/></svg>',
+blood:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C9 7.5 5.5 11 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 11 15 7.5 12 2.5z"/></svg>',
+sleep:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>',
+brain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 3 5 3 3 0 0 0 5 1V5a3 3 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-3 5 3 3 0 0 1-5 1"/></svg>',
+heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>',
+gut:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4h9a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h9"/><path d="M18 16v4"/></svg>',
+horm:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z"/></svg>',
+skin:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2z"/></svg>',
+imm:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l8 3.2v6.1c0 4.7-3.4 8.3-8 9.7-4.6-1.4-8-5-8-9.7V5.7z"/></svg>',
+wt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 20h14l-1.5-12h-11z"/><circle cx="12" cy="5" r="2.2"/><path d="M12 11v3"/></svg>',
+cal:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg>',
+glass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12l-1.5 17h-9z"/><path d="M7 9h10"/></svg>',
+clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+car:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v4h-2v2h-3v-2H8v2H5v-2H3v-4a2 2 0 0 1 2-2zm2.2 0h9.6l-1-3H8.2z"/></svg>'
+};
+const me=()=>{if(!st.me||typeof st.me!=="object")st.me={w:0,sex:"",age:0};return st.me};
+function sdOf(t){if(!t)return 1;if(+t.sd>0)return +t.sd;const n=(t.n||"").toLowerCase(),dbl=n.includes("double");
+ if(n.includes("long island"))return dbl?4:2;
+ if(n.includes("whiskey or bourbon")||n.includes("on the rocks"))return dbl?2.67:1.33;
+ if(dbl)return 2;if(n.includes("tall can"))return 1.33;if(n.includes("large pour"))return 1.8;return 1}
+const baseSD=()=>st.types.reduce((a,t)=>a+(+t.q||0)*sdOf(t),0);
+const hadSD=i=>sumLog(i,t=>sdOf(t));
+const BODY=[
+{n:"Liver",ic:"liver",tau:21,hit:2.5,st:[
+ [3,"Repair mode","Your liver has stopped processing alcohol around the clock and is switching to repair.","Nothing you can feel yet.","Alcohol breaks down into acetaldehyde, a toxin that inflames liver cells. With no new alcohol coming in, that daily exposure stops."],
+ [14,"Fat starting to clear","Fat stored in your liver cells is starting to clear, and inflammation is easing.","Not much. Some people notice less fullness or discomfort under the right ribs.","Liver fat can start dropping within days of stopping. ALT and AST, the enzymes that leak from irritated liver cells, begin to fall."],
+ [42,"Fat clearing fast","Liver fat keeps clearing. In heavy drinkers it often drops noticeably within the first month.","More steady energy and a better appetite.","GGT, the liver enzyme that runs highest in heavy drinkers, tends to fall by about half every 2 to 3 weeks after stopping. Mild fatty liver often clears in 4 to 6 weeks."],
+ [180,"Tests heading to normal","The liver is close to normal function if there was no cirrhosis.","Usually nothing new, which is the point.","Liver tests are often back in the normal range by now. Scarring (fibrosis) heals much more slowly, and cirrhosis doesn't reverse, which is why a doctor's check still matters."],
+ [1e9,"Maintaining, not repairing","Your liver is doing its normal job instead of cleaning up after alcohol.","Nothing to notice.","For a liver without cirrhosis, much of the damage from drinking can heal with long-term sobriety."]]},
+{n:"Blood",ic:"blood",tau:60,hit:1.5,st:[
+ [7,"Marrow recovering","Your bone marrow is making blood cells without alcohol getting in the way.","Nothing you can feel.","Alcohol suppresses the marrow and can push platelets (clotting cells) low. Platelet counts often start recovering within about a week."],
+ [120,"New cells, normal size","Each new red blood cell comes out normal-sized.","Maybe fewer bruises and a bit more stamina.","Heavy drinking enlarges red blood cells, a lab value called MCV. Red cells live about 120 days, so MCV keeps improving until around Day 120."],
+ [1e9,"Fully replaced","Your whole red-blood-cell supply has been replaced since you quit.","Nothing to notice.","Every red cell in your body now was made without alcohol in your system."]]},
+{n:"Sleep",ic:"sleep",tau:8,hit:6,st:[
+ [4,"Relearning sleep","Sleep is broken up while your brain adjusts to no alcohol.","Trouble falling asleep, night sweats, waking around 3 AM.","Alcohol sedates you, then wrecks the second half of the night. Without it, the brain has to relearn falling asleep on its own."],
+ [21,"REM rebound","REM sleep, the dreaming stage, is rebounding.","Vivid dreams, sometimes about drinking. That's normal.","Alcohol suppresses REM. When it stops, the brain catches up with extra REM for a few weeks."],
+ [90,"Settling in","Your sleep cycles are settling into a normal pattern.","Fewer 3 AM wake-ups and more rested mornings, though some light sleep can linger.","Deep sleep and sleeping through the night keep improving over months."],
+ [1e9,"Deeper, steadier","Sleep is usually deeper and steadier than when you drank.","Waking up actually rested.","Better sleep feeds everything else: mood, appetite, blood pressure and focus."]]},
+{n:"Brain & mood",ic:"brain",tau:40,hit:1.5,st:[
+ [5,"Withdrawal","Your brain is adjusting to life without alcohol.","Anxiety, irritability, restlessness.","Alcohol boosts GABA, which calms the brain, and blocks glutamate, which excites it. Stopping leaves the brain over-excited for a few days. That's what withdrawal is."],
+ [30,"Fog lifting","Brain chemistry is rebalancing and the fog is lifting.","Clearer mornings, better focus, cravings that come and go.","Brain scan studies show brain volume starts recovering within the first few weeks of sobriety."],
+ [90,"Rewiring rewards","Memory and focus keep sharpening.","A steadier mood, and ordinary things like a good meal or time outdoors feel more rewarding.","The brain's dopamine reward system rebalances over about 3 months, which is why cravings fade."],
+ [1e9,"Rebalanced","Thinking, memory and mood have largely rebalanced.","Cravings are rare and short.","Some brain functions keep recovering for a year or more."]]},
+{n:"Heart & blood pressure",ic:"heart",tau:18,hit:2,st:[
+ [7,"Settling down","Your heart rate is settling as withdrawal fades.","Fewer pounding-heart moments.","Withdrawal floods the body with adrenaline. That drops off over the first week."],
+ [30,"Pressure dropping","Blood pressure is coming down.","Possibly fewer headaches.","In heavy drinkers, cutting out alcohol lowers blood pressure within days to weeks. The more someone drank, the bigger the drop tends to be."],
+ [90,"Measurably lower","Blood pressure and resting heart rate are measurably lower.","More stamina on stairs and walks.","Triglycerides (blood fats) fall too, and the risk of irregular-heartbeat episodes (AFib) goes down."],
+ [1e9,"Long-term gains","Your long-term heart risk keeps coming down.","Nothing new to feel.","Long-term sobriety lowers the risk of high blood pressure, heart failure and stroke linked to heavy drinking."]]},
+{n:"Gut",ic:"gut",tau:7,hit:5,st:[
+ [7,"Stomach calming","Your stomach lining is calming down.","Less heartburn and reflux.","Alcohol irritates the stomach and relaxes the valve that keeps acid down."],
+ [30,"Lining repairing","Your gut lining is repairing.","More regular digestion, less bloating.","Alcohol makes the gut lining leaky. The lining renews every few days, so repair is fast once alcohol stops, and gut bacteria start shifting back too."],
+ [1e9,"Absorbing again","Digestion and nutrient absorption are back on track.","Steadier digestion.","Vitamins that heavy drinking drains, like B1 (thiamine), folate and B12, are absorbed properly again."]]},
+{n:"Hormones",ic:"horm",tau:30,hit:1.5,st:"H"},
+{n:"Skin",ic:"skin",tau:20,hit:2,st:[
+ [7,"Rehydrating","Your skin is rehydrating.","Less puffiness, especially around the eyes.","Alcohol pulls water out of the body and widens blood vessels in the face."],
+ [30,"Redness fading","Redness and inflammation are fading.","Clearer, less flushed skin.","Less inflammation means less redness and fewer flare-ups of skin conditions like rosacea."],
+ [1e9,"Healthier overall","Your skin is healthier overall.","A clearer complexion.","Skin cells turn over about once a month, so each new layer comes in healthier."]]},
+{n:"Immune system",ic:"imm",tau:14,hit:3,st:[
+ [14,"Recovering","Your immune cells are recovering.","Nothing yet.","Alcohol weakens white blood cells and the protective lining of the lungs and gut."],
+ [1e9,"Full strength","Your immune system is back near full strength.","Fewer colds and faster healing.","White blood cells work better without alcohol, and wounds and infections heal faster."]]},
+{n:"Weight & blood sugar",ic:"wt",tau:35,hit:1,st:[
+ [14,"Bloat dropping","Water weight and bloating are dropping.","A less puffy face and belly.","Your liver burns alcohol before anything else, which pauses fat burning. Without CAL calories of alcohol a day, normal fat burning resumes."],
+ [30,"Steadier sugar","Weight and blood sugar are improving.","Steadier energy and fewer late-night cravings.","Research shows insulin resistance improves after about a month off alcohol."],
+ [1e9,"Trending right","Weight and blood sugar keep trending the right way.","Clothes fitting differently.","A1c, which reflects about 3 months of blood sugar, would show the change after around Day 90."]]}
+];
+function hormSt(){const s=me().sex,a=+me().age||0;
+ if(s==="f")return[[14,"Rebalancing","Your hormones are starting to rebalance.","Possibly steadier moods.","Alcohol raises estrogen and disrupts the hormones that run the menstrual cycle."],[60,"Steadier cycles","Hormone levels are steadying.",a>=45?"Fewer hot flashes and night sweats for some women around menopause.":"More regular cycles and fewer PMS swings for some women.","Without alcohol's push on estrogen, the body's own hormone signals work more normally."],[1e9,"Settled","Your hormones have largely settled.","Steadier energy and mood.","Lower long-term estrogen exposure is one reason sobriety lowers breast cancer risk."]];
+ if(s==="m")return[[14,"Rebalancing","Your hormones are starting to rebalance.","Nothing obvious yet.","In men, alcohol lowers testosterone and raises estrogen."],[60,"Testosterone recovering","Testosterone is recovering.","More energy, drive and libido.","Testosterone often improves within weeks of stopping heavy drinking."],[1e9,"Settled","Your hormones have largely settled.","Steadier energy and drive.","Hormone balance supports muscle, mood and sleep."]];
+ return[[14,"Rebalancing","Your hormones are starting to rebalance.","Nothing obvious yet.","Alcohol disrupts sex hormones, stress hormones and the ones that control sleep and appetite."],[60,"Steadying","Hormone levels are steadying.","More energy, steadier mood and libido.","Hormone signals work more normally without alcohol in the way."],[1e9,"Settled","Your hormones have largely settled.","Steadier energy.","Add your sex in About you for details specific to you."]]}
+const stOf=b=>b.st==="H"?hormSt():b.st;
+const bStage=(k,day)=>{const L=stOf(BODY[k]),j=L.findIndex(x=>day<=x[0]);return{s:L[j],next:L[j][0]<1e9?L[j][0]+1:null}};
+const calTxt=()=>{const c=base().k;return c>0?"about "+Math.round(c).toLocaleString():"those"};
+const SYS=BODY.map(b=>[b.n,b.tau,b.hit]);
+const stage=(k,day)=>bStage(k,day).s[2].replace("CAL",calTxt());
+function sim(N){const s0=100*(1-Math.max(.25,nDW()/7));let v=SYS.map(()=>s0),out=[];for(let i=0;i<N;i++){const d=had(i);SYS.forEach((x,k)=>{if(d>0)v[k]=Math.max(0,v[k]-x[2]*d*(i<5?2:1));else v[k]+=(100-v[k])/x[1]});out.push({s:v.slice(),a:v.reduce((p,c)=>p+c,0)/v.length,d})}return out}
+let SIM=[],TN=0;const PROJ=30;
+const rs=$("rSvg");
+const smooth=pts=>{if(!pts.length)return"";let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}return d};
+function draw(){
+ const W=rs.clientWidth,H=rs.clientHeight;if(!W||!SIM.length)return;
+ const L=30,R=14,T=28,B=26,N=SIM.length,iw=W-L-R,ih=H-T-B;
+ const x=i=>L+iw*(N<2?0:i/(N-1)),y=v=>T+ih*(1-Math.min(100,Math.max(0,v))/100);
+ const lim=Math.max(0,Math.min(TN,N-1));
+ const pts=SIM.map((p,i)=>[x(i),y(p.a)]);
+ let g=`<defs><linearGradient id="rgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ec7a" stop-opacity=".5"/><stop offset="1" stop-color="#c8ec7a" stop-opacity="0"/></linearGradient><filter id="rgG" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+ [0,50,100].forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.12)"/><text x="${L-8}" y="${y(v)+4}" font-size="11" fill="rgba(255,255,255,.55)" text-anchor="end">${v}%</text>`});
+ let lastX=-99;
+ [[7,"1 wk"],[14,"2 wk"],[30,"1 mo"],[42,"6 wk"],[60,"2 mo"],[90,"3 mo"],[120,"4 mo"],[180,"6 mo"],[365,"1 yr"]].forEach(([d,l])=>{const i=d-1;if(i<=0||i>=N)return;const X=x(i);g+=`<line x1="${X}" x2="${X}" y1="${T-4}" y2="${H-B}" stroke="rgba(255,255,255,.16)" stroke-dasharray="2 4"/>`;if(X-lastX>34){g+=`<text x="${X}" y="${T-10}" font-size="10.5" fill="rgba(255,255,255,.6)" text-anchor="middle">${l}</text>`;lastX=X}});
+ const past=pts.slice(0,lim+1),fut=pts.slice(lim);
+ if(past.length>1)g+=`<path d="${smooth(past)} L${x(lim).toFixed(1)},${y(0)} L${x(0)},${y(0)}Z" fill="url(#rgA)"/>`;
+ if(fut.length>1)g+=`<path d="${smooth(fut)}" fill="none" stroke="#c8ec7a" stroke-opacity=".55" stroke-width="2" stroke-dasharray="4 5"/>`;
+ if(past.length>1)g+=`<path d="${smooth(past)}" fill="none" stroke="#c8ec7a" stroke-width="3" stroke-linecap="round" filter="url(#rgG)"/>`;
+ SIM.forEach((p,i)=>{if(p.d>0&&i<=lim)g+=`<circle cx="${x(i)}" cy="${y(p.a)}" r="8" fill="#ff6f59" stroke="#00382f" stroke-width="2"/><text x="${x(i)}" y="${y(p.a)+3.5}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">${p.d}</text>`});
+ const tx=x(lim),ty=y(SIM[lim].a);
+ g+=`<circle class="pulse" cx="${tx}" cy="${ty}" r="6" fill="#c8ec7a"/><circle cx="${tx}" cy="${ty}" r="6" fill="#c8ec7a" stroke="#fff" stroke-width="2"/>`;
+ const lbl=`Today ${Math.round(SIM[lim].a)}%`,lx=Math.min(Math.max(tx,L+40),W-R-40),ly=ty-16<T?ty+24:ty-14;
+ g+=`<text x="${lx}" y="${ly}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">${lbl}</text>`;
+ const dl=i=>dOf(i).toLocaleDateString("en-US",{month:"short",day:"numeric"});
+ g+=`<text x="${L}" y="${H-6}" font-size="11" fill="rgba(255,255,255,.6)">${dl(0)}</text><text x="${W-R}" y="${H-6}" font-size="11" fill="rgba(255,255,255,.6)" text-anchor="end">${dl(N-1)}</text>`;
+ rs.innerHTML=g;
+}
+const rro=new ResizeObserver(draw);rro.observe(rs);
+const ring=p=>{const c=2*Math.PI*18,o=c*(1-Math.min(100,Math.max(0,p))/100);return `<div class="ring"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="5"/><circle cx="23" cy="23" r="18" fill="none" stroke="${p>=80?"#7fd1ae":"currentColor"}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}"/></svg><b>${Math.round(p)}%</b></div>`};
+const MIL=[[7,"one week"],[14,"two weeks: the biggest physical hump is behind you"],[21,"three weeks"],[30,"one month"],[42,"the six-week liver mark"],[60,"two months"],[90,"three months: your reward system has largely rebalanced"],[100,"100 days"],[120,"four months: your blood is fully replaced"],[180,"six months"],[270,"nine months"],[365,"one year"]];
+const LABS=[["GGT","The liver enzyme most sensitive to heavy drinking.","Falls by about half every 2 to 3 weeks; often normal in 4 to 8 weeks.",7,56],["ALT and AST","Enzymes that leak from irritated liver cells.","Usually fall within 2 to 6 weeks.",7,42],["MCV","The size of your red blood cells; heavy drinking makes them big.","Shrinks back slowly as old cells are replaced, over 3 to 4 months.",30,120],["Triglycerides","Fats in your blood that alcohol drives up.","Often fall within a few weeks.",7,30],["Blood pressure","How hard your heart works to pump.","Often drops within days to weeks.",3,30],["Platelets","Clotting cells that heavy drinking can push low.","Often recover within 1 to 2 weeks.",3,14],["A1c","Your average blood sugar over about 3 months.","Worth checking after about Day 90 to see the full change.",30,90]];
+function streaks(t){let best=0,run=0,sober=0,weekend=false,bounce=false,morn=0;
+ for(let i=0;i<=t;i++){const v=st.log[i],sob=v===0;if(sob){sober++;run++;if(run>best)best=run;if(i<t)morn++}else run=0;
+  if(sob&&i>0&&isSlip(st.log[i-1])&&had(i-1)>0)bounce=true;
+  if(sob&&dOf(i).getDay()===0&&i>0&&st.log[i-1]===0)weekend=true}
+ let j=st.log[t]===0?t:t-1,cur=0;while(j>=0&&st.log[j]===0){cur++;j--}
+ return{cur,best,sober,weekend,bounce,morn,nights:sober}}
+function projTile(t,run,rSD,rCal){const B=base();if(t<0||B.c<=0&&B.q<=0)return"";const day=t+1;if(day>=365)return"";
+ const left=365-day,d=dOf(364).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}),fmt=n=>Math.round(n).toLocaleString();
+ const f=nDW()/7,$$=run+left*B.c*f,dr=rSD+left*baseSD()*f,cal=rCal+left*B.k*f;
+ return `<div class="bn wide">${IC.clock}<span style="margin:0 0 6px">If you keep going, by Day 365 (${d}):</span><div class="proj"><div><b>${usd($$)}</b><span>saved</span></div><div><b>${fmt(dr)}</b><span>drinks skipped</span></div><div><b>~${fmt(cal/3500)} lb</b><span>of calories not consumed</span></div><div><b>${fmt(cal/2000)}</b><span>days of food</span></div></div></div>`}
+const BADGES=[["d1","Day 1","Your first sober day logged.","s",1],["d3","Past the worst","3 sober days, through the hardest stretch.","s",3],["d7","One week","7 sober days.","s",7],["d14","Two weeks","14 sober days. The biggest physical hump is behind you.","s",14],["d30","One month","30 sober days.","s",30],["s30","30-day streak","30 sober days in a row.","b",30],["m1k","$1,000 saved","Four figures not spent on drinks.","m",1000],["d60","Two months","60 sober days.","s",60],["d90","90 days","90 sober days. Your reward system has largely reset.","s",90],["d180","Half a year","180 sober days.","s",180],["d365","One year","365 sober days.","s",365]];
+const medIn=b=>b[3]==="s"?b[4]:b[3]==="b"?IC.cal:b[3]==="m"?"$"+(b[4]>=1000?b[4]/1000+"k":b[4]):b[3]==="w"?IC.sun:IC.bounce;
+const earned=(b,SK,run)=>b[3]==="s"?SK.sober>=b[4]:b[3]==="b"?SK.best>=b[4]:b[3]==="m"?run>=b[4]:b[3]==="w"?SK.weekend:SK.bounce;
+let showAllB=false,celQ=[];
+function renderBadges(t,run){const SK=streaks(t);$("sCur").textContent=SK.cur;$("sBest").textContent=SK.best;$("sTot").textContent=SK.sober;
+ const E=BADGES.filter(b=>earned(b,SK,run)),L=BADGES.filter(b=>!earned(b,SK,run));
+ const left=b=>b[3]==="s"?`${b[4]-SK.sober} day${b[4]-SK.sober===1?"":"s"} to go`:b[3]==="m"?`${usd(b[4]-run)} to go`:`${b[4]-SK.cur} more in a row`;
+ const pct=b=>Math.max(0,Math.min(100,(b[3]==="s"?SK.sober:b[3]==="m"?run:SK.cur)/b[4]*100));
+ const lat=E[E.length-1],nx=[...L].sort((a,b)=>(100-pct(a))-(100-pct(b)))[0];
+ const togo=b=>{if(b[3]==="s"){const n=b[4]-SK.sober;return `${n} more sober day${n===1?"":"s"} to go.`}if(b[3]==="m")return `${usd(b[4]-run)} more to save.`;const n=b[4]-SK.cur;return `${n} more sober day${n===1?"":"s"} in a row.`};
+ $("bnext").innerHTML=`<div>${lat?`Last badge earned: <b>${esc(lat[1])}</b>`:`Log your first sober day to earn your first badge.`}</div>`+(nx?`<div style="margin-top:4px">Next badge: <b>${esc(nx[1])}</b>${nx[3]==="s"?` (${nx[4]} sober days)`:""}. ${togo(nx)}</div><div class="bbar"><i style="width:${pct(nx).toFixed(1)}%"></i></div>`:`<div style="margin-top:4px">Every badge earned!</div>`);
+ const card=(b,e)=>`<div class="bdg${e?"":" lock"}" title="${esc(b[2])}"><div class="med">${medIn(b)}</div><b>${esc(b[1])}</b>${e?"":`<small>${left(b)}</small>`}</div>`;
+ $("brow").hidden=true;
+ $("badges").hidden=!showAllB;if(showAllB)$("badges").innerHTML=BADGES.map(b=>card(b,E.includes(b))).join("");
+ $("allB").textContent=showAllB?"Hide badges":`See all ${BADGES.length} badges (${E.length} earned)`;
+ if(!Array.isArray(st.seen)){st.seen=E.map(b=>b[0]);save();return}
+ const nw=E.filter(b=>!st.seen.includes(b[0])&&!celQ.includes(b));if(nw.length){celQ.push(...nw);if($("cel").hidden)showCel()}}
+function showCel(){const b=celQ[0];if(!b){$("cel").hidden=true;return}$("celM").innerHTML=medIn(b);$("celT").textContent=b[1];$("celD").textContent=b[2]+(celQ.length>1?` (+${celQ.length-1} more)`:"");$("cel").hidden=false;setTimeout(()=>burst($("celM")),60);$("celOk").focus()}
+$("celOk").addEventListener("click",()=>{const b=celQ.shift();if(b&&!st.seen.includes(b[0])){st.seen.push(b[0]);save()}showCel()});
+$("allB").addEventListener("click",()=>{showAllB=!showAllB;render()});
+function renderBody(t,N,rCal,rSkipSD,run){
+ const day=t+1,m=me(),cur=t>=0?SIM[Math.min(t,SIM.length-1)]:null,SK=streaks(t);
+ const fmt=n=>Math.round(n).toLocaleString();
+ const hrs=rSkipSD,g=rSkipSD*14,lbs=rCal/3500;
+ let tiles=[[IC.clock,fmt(hrs)+" hrs","of liver work freed up (it clears about 1 standard drink an hour)"],[IC.glass,(g>=1000?(g/1000).toFixed(1)+" kg":fmt(g)+" g"),`of pure alcohol your body didn't have to process (${(g/453.6).toFixed(1)} lb)`],[IC.food,(rCal/2000>=1?"~"+fmt(rCal/2000):"<1")+" days",`of meals: ${fmt(rCal)} calories not consumed, about ${lbs.toFixed(1)} lb`+(+m.w>0?` (${(lbs/m.w*100).toFixed(1)}% of your weight)`:"")],[IC.sleep,fmt(SK.nights),`alcohol-free nights of real, deep sleep`],[IC.sun,fmt(SK.morn),`hangover-free mornings`]];
+ const bsd=baseSD();
+ if(+m.w>0&&m.sex&&bsd>0){const A=bsd*14,r=m.sex==="f"?.55:.68,raw=A/(m.w*453.6*r)*100,peak=Math.max(0,raw-.015*3),clr=raw/.015;
+  tiles.push([IC.car,peak.toFixed(2)+"%",`your blood alcohol peak on a usual day (drinks over 3 hours)${peak>=.08?`, about ${(peak/.08).toFixed(1)}× the 0.08 driving limit`:""}`]);
+  tiles.push([IC.clock,"~"+Math.round(clr)+" hrs",`it used to take your body to clear a usual day's drinks`]);
+ }else tiles.push([IC.car,"?","Add your weight and sex in Your setup to see how high your blood alcohol used to get",1]);
+ $("bnums").innerHTML=tiles.map(x=>`<div class="bn">${x[0]}<b>${x[1]}</b><span>${x[2]}</span>${x[3]?`<button type="button" data-open-about="1">Add my info</button>`:""}</div>`).join("")+projTile(t,run,rSkipSD,rCal);
+ const nx=MIL.find(x=>x[0]>day),pv=[...MIL].reverse().find(x=>x[0]<=day);
+ if(nx&&t>=0){const from=pv?pv[0]:0,pct=Math.max(0,Math.min(100,(day-from)/(nx[0]-from)*100)),left=nx[0]-day,d=dOf(nx[0]-1).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+  $("nextUp").innerHTML=`<div class="nt">Coming up: Day ${nx[0]}, ${esc(nx[1])}</div><div class="nb"><i style="width:${pct.toFixed(1)}%"></i></div><div class="ns">${left} day${left===1?"":"s"} to go · ${d}</div>`}else $("nextUp").innerHTML=`<div class="nt">${t<0?"Your journey starts on Day 1.":"Over a year strong. Keep stacking days."}</div>`;
+ $("bcards").innerHTML=BODY.map((b,k)=>{const d=Math.max(day,1),S=bStage(k,d),s=S.s,p=cur?cur.s[k]:0,nd=S.next?dOf(S.next-1).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";
+  return `<details class="bc"><summary><span class="ib">${IC[b.ic]}</span><span><span class="nm" style="display:block">${b.n}</span><span class="hl">${esc(s[1])}</span></span><span style="color:light-dark(#00463c,#c8ec7a)">${ring(p)}</span></summary><div class="bd"><dl><dt>NOW</dt><dd>${s[2].replace("CAL",calTxt())}</dd><dt>YOU MIGHT NOTICE</dt><dd>${s[3]}</dd><dt>BEHIND THE SCENES</dt><dd>${s[4].replace("CAL",calTxt())}</dd></dl>${S.next?`<div class="nx"><b>Next change:</b> around Day ${S.next} (${nd}), ${esc(bStage(k,S.next).s[1].toLowerCase())}.</div>`:""}</div></details>`}).join("");
+ $("labs").innerHTML=LABS.map(l=>{const c=day<l[3]?["e","Early days"]:day<l[4]?["i","Improving now"]:["n","Often normal by now"];if(l[0]==="A1c")c.splice(0,2,...(day<90?["e","Check after Day 90"]:["n","Good time to check"]));return `<div class="lab"><b>${l[0]}</b><span class="pill ${c[0]}">${c[1]}</span><div class="ld">${l[1]} ${l[2]}</div></div>`}).join("");
+ $("ibSub").textContent=t>=0?`Day ${day}: tap a card to see what's happening now, what you might notice, and what comes next.`:"Tap a card to see what each part of your body goes through.";
+}
+function renderRec(N,t){
+ SIM=sim(N+PROJ);TN=t;
+ const cur=t>=0?SIM[Math.min(t,SIM.length-1)]:null,end=SIM[SIM.length-1];
+ $("rNow").textContent=cur?Math.round(cur.a)+"%":"–";
+ const slips=Object.entries(st.log).filter(([k,v])=>isSlip(v)&&+k<=t&&had(+k)>0).length;
+ $("rSub").textContent=cur?`Day ${t+1}: about ${Math.round(cur.a)}% of the way back overall`+(slips?` · ${slips} boozy day${slips===1?"":"s"} logged`:" · no boozy days"):"Starts on Day 1";
+ if(cur){const best=SYS.map((x,k)=>[x[0],cur.s[k]]).sort((a,b)=>b[1]-a[1])[0];$("rChips").innerHTML=`<span class="chip">Furthest along: <b>${best[0]} ${Math.round(best[1])}%</b></span><span class="chip">30 days from now: <b>${Math.round(end.a)}%</b> if you stay sober</span>`}else $("rChips").innerHTML="";
+ draw();
+}
+function renderTypes(){
+ $("types").innerHTML=st.types.length?st.types.map(t=>{const pre=PFLAT.some(d=>d[0]===t.n),own=!pre||t.own;return `<div class="trow" data-t="${t.id}"><div class="tcol"><select class="tsel" aria-label="Drink">${PRE.map(g=>`<optgroup label="${g[0]}">${g[1].map(d=>`<option value="${d[0]}"${d[0]===t.n?" selected":""}>${d[0]}</option>`).join("")}</optgroup>`).join("")}<option value="__own"${own?" selected":""}>${own&&t.n?esc(t.n)+" (your own)":"Type your own…"}</option></select>${own?`<input class="tname" data-f="n" autocomplete="off" value="${esc(t.n)}" placeholder="Drink name, like Maker's Mark or house red" aria-label="Drink name">`:""}</div><button class="rm" data-rm="${t.id}" aria-label="Remove ${esc(t.n||"drink")}">×</button><div class="nums"><label>Per day<input type="number" data-f="q" min="0" step="0.5" value="${+t.q||0}"></label><label>$ each<input type="number" data-f="c" min="0" step="0.5" value="${+t.c||0}"></label><label>Calories each<input type="number" data-f="k" min="0" step="5" value="${+t.k||0}"></label></div></div>`}).join(""):`<p class="hint">No drinks added yet. Use the menu below to add one.</p>`;
+}
+function renderBase(){
+ const B=base();
+ const txt=B.q>0?`Before: ${fmtN(B.q)} drink${B.q===1?"":"s"}, ${usd(B.c)} and ${Math.round(B.k).toLocaleString()} calories ${nDW()<7?"on a drinking day ("+nDW()+" day"+(nDW()===1?"":"s")+" a week)":"a day"}`:"Add your usual drinks below to see what you're saving";
+ $("tsum").textContent=txt;
+ {const m=me(),bits=[];if(B.q>0)bits.push(`${fmtN(B.q)} drink${B.q===1?"":"s"} a drinking day, ${usd(B.c)}`+(nDW()<7?` (${dw().map((x,k)=>x?DWL[k].slice(0,3):"").filter(Boolean).join(", ")})`:", every day"));else bits.push("Add your usual drinks to get started");if(+m.w>0)bits.push(m.w+" lb");if(m.sex)bits.push(m.sex==="f"?"female":"male");if(+m.age>0)bits.push("age "+m.age);bits.push("Day 1 "+dOf(0).toLocaleDateString("en-US",{month:"short",day:"numeric"}));$("setsum").textContent=bits.join(" · ")}
+}
+const PIC={cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-7"/><path d="M14 8h6v6"/></svg>',down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l6 6 4-4 6 7"/><path d="M14 16h6v-6"/></svg>',star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',glass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12l-1.5 17h-9z"/><path d="M7 9h10"/></svg>'};
+function renderPatterns(t){
+ const out=[],boozy=[],sober=[],unl=[];
+ for(let i=0;i<=t;i++){const v=st.log[i],wd=dOf(i).getDay();if(isSlip(v)&&had(i)>0)boozy.push([i,wd]);else if(v===0)sober.push([i,wd]);else if(i<t)unl.push([i,wd])}
+ const logged=boozy.length+sober.length,SK=streaks(t),B=base(),Bn=boozy.length;
+ if(logged<7){$("pats").innerHTML=`<div class="pat"><span class="pi">${PIC.cal}</span><p>Patterns show up after about a week of logging. Keep tapping Sober or Boozed each day.</p></div>`;return}
+ if(SK.cur>=3&&SK.cur===SK.best)out.push(["star",`You're on your longest streak yet: <b>${SK.cur} days</b>.`]);
+ else if(SK.best>SK.cur&&SK.best-SK.cur<=3&&SK.cur>0)out.push(["star",`<b>${SK.best-SK.cur+1} more sober day${SK.best-SK.cur+1===1?"":"s"}</b> beats your best streak of ${SK.best}.`]);
+ if(Bn>=2){const c=[0,0,0,0,0,0,0];boozy.forEach(x=>c[x[1]]++);const mx=Math.max(...c),k=c.indexOf(mx);
+  if(mx>=2&&mx/Bn>=.5)out.push(["warn",`<b>${mx} of your ${Bn} boozy days</b> were ${DWL[k]}s. That's the day to plan for.`]);
+  else{const wk=boozy.filter(x=>x[1]===0||x[1]>=5).length;if(Bn>=3&&wk/Bn>=.75)out.push(["warn",`Most boozy days (<b>${wk} of ${Bn}</b>) land on Friday through Sunday.`])}}
+ {const occ=[0,0,0,0,0,0,0],bz=[0,0,0,0,0,0,0];sober.forEach(x=>occ[x[1]]++);boozy.forEach(x=>{occ[x[1]]++;bz[x[1]]++});
+  const good=[5,6,0,4,3,2,1].filter(k=>dw()[k]&&occ[k]>=3&&bz[k]===0);if(good.length){const k=good[0];out.push(["cal",`You've been sober <b>every ${DWL[k]}</b> so far (${occ[k]} for ${occ[k]}).`])}}
+ if(t>=27){const a=boozy.filter(x=>x[0]>t-14).length,b=boozy.filter(x=>x[0]<=t-14&&x[0]>t-28).length;
+  if(a<b)out.push(["down",`Fewer boozy days lately: <b>${a}</b> in the last 2 weeks, down from ${b}.`]);
+  else if(a>b)out.push(["warn",`Boozy days are creeping up: <b>${a}</b> in the last 2 weeks vs ${b} the 2 weeks before.`]);
+  else if(a===0)out.push(["down",`<b>No boozy days</b> in the last 4 weeks.`])}
+ if(Bn>=1&&B.q>0){const avg=boozy.reduce((s2,x)=>s2+had(x[0]),0)/Bn;if(avg<B.q)out.push(["glass",`Your boozy days average <b>${fmtN(Math.round(avg*10)/10)} drinks</b>, well under your old ${fmtN(B.q)} on a drinking day.`])}
+ if(unl.length>=3){const c=[0,0,0,0,0,0,0];unl.forEach(x=>c[x[1]]++);const mx=Math.max(...c),k=c.indexOf(mx);if(mx>=2&&mx/unl.length>=.5)out.push(["pen",`You often forget to log <b>${DWL[k]}s</b>.`])}
+ if(!out.length)out.push(["star",`<b>${logged} days logged.</b> Nothing stands out yet, which is a good sign.`]);
+ $("pats").innerHTML=out.slice(0,4).map(x=>`<div class="pat${x[0]==="warn"?" warnp":""}"><span class="pi">${x[0]==="warn"?PIC.up:PIC[x[0]]}</span><p>${x[1]}</p></div>`).join("");
+}
+const cuExp=new Set();
+function cuMsg(t){const g=[];for(let i=0;i<t;i++)if(!(i in st.log))g.push(i);const n=g.length;
+ if(n===1)return g[0]===t-1?"Hey, how was yesterday? It's not logged yet.":`Hey, you missed ${dOf(g[0]).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"})}. How was it?`;
+ if(n===2)return "Hey, you're a couple days behind. How were the last couple days?";
+ return `Hey, you're ${n} days behind. How were the last few days?`}
+function render(){
+ const t=tIdx(),B=base();
+ renderBase();
+ let drinks=0;
+ Object.keys(st.log).forEach(k=>{if(+k<=t)drinks+=had(+k)});
+ {const K=t>=0?streaks(t):null;$("h").textContent=K?`${K.sober} sober day${K.sober===1?"":"s"}`:"Day 1 is coming up";$("sub").textContent=K?`Day ${t+1} since ${dOf(0).toLocaleDateString("en-US",{month:"short",day:"numeric"})} · ${K.cur}-day streak`:`Starts ${dOf(0).toLocaleDateString("en-US",{month:"short",day:"numeric"})}`}
+ const N=Math.max(1,t+1);
+ const daySave=i=>isDD(i)?Math.max(0,B.c-hadCost(i)):0,dayCal=i=>isDD(i)?Math.max(0,B.k-hadCal(i)):0,daySkip=i=>isDD(i)?Math.max(0,B.q-had(i)):0;
+ let cuShown=0;
+ let run=0,html="",rSkip=0,rHad=0,rCal=0,rSD=0;const bsd0=baseSD();const SD=sim(N);
+ for(let i=0;i<N;i++){
+  const d=dOf(i),v=st.log[i],h=had(i),past=i<=t;
+  if(past){run+=daySave(i);rSkip+=daySkip(i);rHad+=h;rCal+=dayCal(i);rSD+=isDD(i)?Math.max(0,bsd0-hadSD(i)):0}
+  const ds=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:d.getFullYear()!==new Date().getFullYear()?"numeric":undefined});
+  const money=past?`<div class="money"><span>Saved <b>${usd(daySave(i))}</b></span><span>Total <b>${usd(run)}</b></span></div><div class="money"><span>Skipped <b>${fmtN(daySkip(i))}</b> drink${daySkip(i)===1?"":"s"}</span><span>Total skipped <b>${Math.round(rSkip).toLocaleString()}</b></span><span>Drinks had <b>${h}</b> (total ${rHad})</span></div><div class="money"><span>Calories saved <b>${Math.round(dayCal(i)).toLocaleString()}</b></span><span>Total <b>${Math.round(rCal).toLocaleString()}</b></span></div>`:`<div class="money"><span>${isDD(i)?"Saves "+usd(B.c):"Not one of your usual drinking days"}</span></div>`;
+  let slipUI="";
+  if(isSlip(v)){
+   const ids=st.types.filter(x=>(+x.q>0)||v[x.id]).map(x=>x.id).concat(Object.keys(v).filter(k=>!tById(k)));
+   slipUI=`<div class="slipbox"><p class="sq">What did you have?</p><p style="margin:0;font-size:14px;color:var(--mut)">Prices start at your usual amounts. Type over one if you paid more at a bar or less at home.</p>${ids.map(id=>{const ty=tById(id),nm=ty?(ty.n||"Drink"):"Removed drink",n=v[id]||0,po=st.px&&st.px[i]&&st.px[i][id],pe=po!=null?po:(ty?+ty.c||0:0);return `<div class="step" style="flex-wrap:wrap"><span class="tn">${esc(nm)}</span><button data-i="${i}" data-t="${id}" data-a="minus" aria-label="One less ${esc(nm)}">−</button><output>${n}</output><button data-i="${i}" data-t="${id}" data-a="plus" aria-label="One more ${esc(nm)}">+</button>${n?`<label style="flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 4px">$ each <input type="number" inputmode="decimal" min="0" step="0.25" data-i="${i}" data-px="${id}" value="${pe}" aria-label="Price each for ${esc(nm)}" style="width:96px;font:16px Inter,sans-serif;padding:6px 10px;min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"></label>`:""}</div>`}).join("")}<select class="spick" data-i="${i}" aria-label="Add a different drink">${pickOpts("+ Had something else…")}</select><p class="tot">${h?`Total: ${h} drink${h===1?"":"s"}, ${usd(hadCost(i))}, ${Math.round(hadCal(i)).toLocaleString()} calories`:"Tap + next to what you had."}</p></div>${h>0?`<div class="set">${setback(i,h)}</div>`:""}`;
+  }
+  const logged=i<t&&(i in st.log),open=i<t&&!(i in st.log);
+  if(open&&!cuShown){cuShown=1;html+=`<div class="cu" id="cu"><b>${cuMsg(t)}</b><span>Tap Sober or Boozed on each open day below.</span></div>`}
+  const sd=d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+  const mini=logged?(v===0?`<span class="mc s">Sober</span><span class="ms">${isDD(i)?usd(daySave(i))+" saved":"Not a usual drinking day"}</span>`:`<span class="mc b">Boozed</span><span class="ms">${h} drink${h===1?"":"s"}${hadCost(i)?" · "+usd(hadCost(i)):""}</span>`):"";
+  html+=logged?`<details class="day past logged" id="d${i}"${cuExp.has(i)?" open":""}><summary><span class="md">${sd}</span>${mini}<span class="mx" aria-hidden="true"></span></summary>`:`<div class="day${i===t?" today":""}${i<t?" past":""}${open?" open":""}" id="d${i}">`;
+  html+=`
+  <div class="dt"><b>${ds}</b><span>Day ${i+1}${i===t?" · today":""}</span></div>
+  ${money}
+  <p>${para(i)}</p>
+  ${past?`<details class="imp"${i===t?" open":""}><summary>What's improving in your body</summary><ul>${SYS.map((x,k)=>`<li><b>${x[0]} (${Math.round(SD[i].s[k])}%):</b> ${stage(k,i+1)}</li>`).join("")}</ul></details>`:""}
+  <div class="feel"><b>You might be feeling</b>${esc(feel(i))}</div>
+  <div class="btns"><button class="s${v===0?" on":""}" data-i="${i}" data-a="sober">Sober</button><button class="d${isSlip(v)?" on":""}" data-i="${i}" data-a="slip">Boozed</button></div>
+  ${slipUI}
+  ${logged?"</details>":"</div>"}`;
+ }
+ $("tot").textContent=`${usd(run)} saved`;
+ const slipDays=Object.entries(st.log).filter(([k,v])=>isSlip(v)&&+k<=t&&had(+k)>0).length;
+ $("tSkip").textContent=Math.round(rSkip).toLocaleString();
+ $("tHad").textContent=drinks;$("tSlip").textContent=slipDays;
+ $("tCal").textContent=Math.round(rCal).toLocaleString();
+ $("tCalL").textContent=`calories saved (about ${(rCal/3500).toFixed(1)} lb)`;
+ renderRec(N,t);renderBody(t,N,rCal,rSD,run);renderBadges(t,run);renderPatterns(t);
+ $("dws").innerHTML=dw().map((x,k)=>`<button type="button" class="dwb" data-dw="${k}" aria-pressed="${!!x}" aria-label="${DWL[k]}">${DWN[k]}</button>`).join("");
+ $("wdw").hidden=nDW()<5;
+ {let g=0;for(let i=0;i<t;i++)if(!(i in st.log))g++;$("gapbar").hidden=true;$("gapTxt").textContent=g?`${g} past day${g===1?"":"s"} not logged yet`:""}
+ $("list").innerHTML=html;
+}
+$("start").value=st.start;
+$("start").addEventListener("change",e=>{if(e.target.value){st.start=e.target.value;save();render()}});
+$("types").addEventListener("input",e=>{const r=e.target.closest(".trow"),f=e.target.dataset.f;if(!r||!f)return;const ty=tById(r.dataset.t);if(!ty)return;if(f==="n"){ty.n=e.target.value.slice(0,40);const o=r.querySelector('.tsel option[value="__own"]');if(o)o.textContent=ty.n?ty.n+" (your own)":"Type your own…"}else{const x=parseFloat(e.target.value);ty[f]=x>=0?x:0}save();render()});
+$("saveSet").addEventListener("click",()=>{save();$("usual").open=false;$("usual").scrollIntoView({block:"nearest",behavior:RM?"auto":"smooth"});burst($("usual").querySelector(".sbtn"),"Saved")});
+$("dws").addEventListener("click",e=>{const b=e.target.closest("[data-dw]");if(!b)return;const a=dw(),k=+b.dataset.dw;if(a[k]&&a.filter(Boolean).length===1)return;a[k]=a[k]?0:1;save();render()});
+$("types").addEventListener("change",e=>{const sl=e.target.closest(".tsel");if(!sl)return;const r=sl.closest(".trow"),ty=r&&tById(r.dataset.t);if(!ty)return;const v=sl.value;
+ if(v==="__own"){const wasPre=PFLAT.some(d=>d[0]===ty.n);ty.own=true;if(wasPre)ty.n="";save();renderTypes();render();const ip=$("types").querySelector(`.trow[data-t="${ty.id}"] .tname`);if(ip)ip.focus();return}
+ const d=PFLAT.find(x=>x[0]===v);if(!d)return;ty.n=d[0];ty.c=d[1];ty.k=d[2];delete ty.own;save();renderTypes();render()});
+$("types").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;st.types=st.types.filter(x=>x.id!==b.dataset.rm);save();renderTypes();render()});
+$("pick").innerHTML=pickOpts("+ Add a drink…");
+$("dl").innerHTML=PFLAT.map(d=>`<option value="${esc(d[0])}">`).join("");
+$("pick").addEventListener("change",e=>{const v=e.target.value;e.target.value="";if(!v)return;const d=PFLAT.find(x=>x[0]===v);st.types.push(d?{id:nid(),n:d[0],q:1,c:d[1],k:d[2]}:{id:nid(),n:"",q:1,c:0,k:0});save();renderTypes();render();const rows=$("types").querySelectorAll(".trow");const last=rows[rows.length-1];if(last){const f=last.querySelector(d?"[data-f=q]":".tname");if(f){f.focus();if(d&&f.select)f.select()}}});
+$("types").addEventListener("change",e=>{if(e.target.dataset.f!=="n")return;const r=e.target.closest(".trow"),ty=r&&tById(r.dataset.t);if(!ty)return;const d=PFLAT.find(x=>x[0].toLowerCase()===ty.n.trim().toLowerCase());if(d&&!(+ty.c)&&!(+ty.k)){ty.c=d[1];ty.k=d[2];save();renderTypes();render()}});
+const rsAsk=on=>{$("reset").hidden=on;$("rsAsk").hidden=!on;$("rsAsk").style.display=on?"inline-flex":"none"};
+$("rsAsk").style.display="none";
+$("reset").addEventListener("click",()=>rsAsk(true));
+$("rsNo").addEventListener("click",()=>rsAsk(false));
+$("rsYes").addEventListener("click",()=>{try{localStorage.removeItem(K);localStorage.removeItem(K1)}catch(e){}st={start:ymd(new Date()),log:{},types:DEF()};$("start").value=st.start;$("meW").value="";$("meS").value="";$("meA").value="";rsAsk(false);renderTypes();$("usual").open=true;render();$("sync").textContent="Started over";window.scrollTo(0,0)});
+{const m=me();$("meW").value=+m.w||"";$("meS").value=m.sex||"";$("meA").value=+m.age||""}
+$("about").addEventListener("change",e=>{const m=me();if(e.target.id==="meW")m.w=Math.max(0,parseFloat(e.target.value)||0);else if(e.target.id==="meS")m.sex=e.target.value;else if(e.target.id==="meA")m.age=Math.max(0,parseInt(e.target.value)||0);else return;save();render()});
+document.addEventListener("click",e=>{if(e.target.closest("[data-open-about]")){$("usual").open=true;$("about").scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});$("meW").focus()}});
+$("allSober").addEventListener("click",()=>{const t=tIdx();let n=0;for(let i=0;i<t;i++)if(!(i in st.log)){st.log[i]=0;n++}save();render();$("sync").textContent=n?`Marked ${n} day${n===1?"":"s"} Sober`:"All days already marked";if(n)burst($("allSober"))});
+$("list").addEventListener("change",e=>{
+ const pxi=e.target.closest("input[data-px]");if(pxi){const i=+pxi.dataset.i,k=pxi.dataset.px,x=parseFloat(pxi.value),ty=tById(k);st.px=st.px||{};st.px[i]=st.px[i]||{};if(x>=0&&!(ty&&x===+ty.c))st.px[i][k]=x;else delete st.px[i][k];save();render();return}
+ const sp=e.target.closest(".spick");if(!sp)return;const i=+sp.dataset.i,val=sp.value,v=st.log[i];if(!val||!isSlip(v))return;
+ const d=PFLAT.find(x=>x[0]===val);
+ let ty=d?st.types.find(x=>x.n===d[0]):null;
+ if(!ty){ty=d?{id:nid(),n:d[0],q:0,c:d[1],k:d[2]}:{id:nid(),n:"Other drink",q:0,c:0,k:0};st.types.push(ty);renderTypes()}
+ v[ty.id]=(v[ty.id]||0)+1;save();render();
+ if(!d){$("usual").open=true;const r=$("types").querySelector(`.trow[data-t="${ty.id}"] .tname`);if(r){r.scrollIntoView({block:"center"});r.focus();r.select()}}
+});
+$("list").addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("logged"))return;const i=+d.id.slice(1);if(d.open)cuExp.add(i);else cuExp.delete(i)},true);
+$("list").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-i]");if(!b)return;
+ const i=+b.dataset.i,a=b.dataset.a,v=st.log[i],b0=streaks(tIdx()).best;
+ if(a==="sober"){if(v===0)delete st.log[i];else st.log[i]=0}
+ else if(a==="slip"){if(isSlip(v))delete st.log[i];else{st.log[i]={};cuExp.add(i)}}
+ else if(a==="plus"&&isSlip(v)){const k=b.dataset.t;v[k]=Math.min(30,(v[k]||0)+1)}
+ else if(a==="minus"&&isSlip(v)){const k=b.dataset.t;if((v[k]||0)>0){v[k]--;if(!v[k])delete v[k]}}
+ save();render();
+ if(a==="sober"&&v!==0){const dc=$("d"+i),b1=streaks(tIdx()).best;if(b1>b0&&b1>=2)party(dc,b1);else if(dc){dc.classList.add("pop");burst(dc.querySelector("button.s"),base().c>0?"+"+usd(base().c)+" saved":"Nice work")}}
+});
+renderTypes();
+$("usual").open=base().q===0;
+render();
+try{history.scrollRestoration="manual"}catch(e){}window.scrollTo(0,0);
+["tot","tSkip","tCal"].forEach(id=>countUp($(id)));
+}
+</script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ let dismissed=false;try{dismissed=localStorage.getItem("bbg_inst_x")==="1"}catch(e){}
+ const share='<svg class="shr" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v9M4 4l3-3 3 3M2 7v7h10V7"/></svg>';
+ if(!standalone&&!dismissed){
+  if(ios){$("instTxt").innerHTML="Tap Share "+share+" below, then <b style=\"display:inline\">Add to Home Screen</b>.";$("instBar").hidden=false}
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window._bip=e;$("instTxt").textContent="Opens full screen, works offline.";$("instBtn").hidden=false;$("instBar").hidden=false});
+ }
+ $("instBtn").onclick=async()=>{const e=window._bip;if(!e)return;e.prompt();try{await e.userChoice}catch(x){}$("instBar").hidden=true};
+ $("instX").onclick=()=>{$("instBar").hidden=true;try{localStorage.setItem("bbg_inst_x","1")}catch(e){}};
+ window.addEventListener("appinstalled",()=>{$("instBar").hidden=true});
+ if("serviceWorker" in navigator){
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)$("updBar").hidden=false});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
+ }
+ $("updBtn").onclick=()=>location.reload();
+})();
+</script>
+</body>
+</html>

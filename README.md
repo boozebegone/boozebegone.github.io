@@ -1,2 +1,5 @@
-# boozebegone.github.io
-Booze Be Gone. Keep it happy, not habit-y.
+# Booze Be Gone
+
+Keep it happy, not habit-y.
+
+https://boozebegone.github.io
