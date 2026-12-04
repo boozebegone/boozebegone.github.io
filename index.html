@@ -108,7 +108,7 @@ header .big{margin:10px 0 14px}
 <header><div class="wrap"><div class="htile">
  <div class="hgrid"><div class="htxt">
  <div class="brandrow"><div class="lg">Booze Be Gone</div><div class="tag">Keep it happy, not habit-y.</div><span id="sync"></span></div>
- <details class="priv"><summary><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><span>Private: stays on this phone</span></summary><p id="privTxt">Everything you enter stays on this phone only. There's no account, no name and no email, and nothing you log is sent anywhere. Nobody else can see it, not even the person who sent you this app.</p><p class="pw">Because it lives only on your phone, deleting the app or clearing your browser's website data erases your log.</p></details>
+ <details class="priv"><summary><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><span>Private: stays on this <span class="devw">phone</span></span></summary><p id="privTxt">Everything you enter stays on this <span class="devw">phone</span> only. There's no account, no name and no email, and nothing you log is sent anywhere. Nobody else can see it, not even the person who sent you this app.</p><p class="pw">Because it lives only on this <span class="devw">phone</span>, it won't show up on your other devices, and deleting the app or clearing your browser's website data erases your log.</p></details>
  <h1 id="h">Alcohol-free</h1>
  <div class="hsub" id="sub"></div>
  <div class="big" id="tot"></div>
@@ -189,7 +189,7 @@ header .big{margin:10px 0 14px}
   <p class="tsum" id="tsum"></p>
   <h3 class="sh">About you <span style="font-weight:400;color:var(--mut)">(optional)</span></h3>
   <div id="about">
-   <p class="hint">Your weight and sex make the blood alcohol and weight numbers more accurate. Leave them blank and the app uses general averages. These stay on this phone and are only used for the math.</p>
+   <p class="hint">Your weight and sex make the blood alcohol and weight numbers more accurate. Leave them blank and the app uses general averages. These stay on this <span class="devw">phone</span> and are only used for the math.</p>
    <div class="mef"><label>Weight (lb)<input type="number" id="meW" min="0" step="1" inputmode="numeric"></label><label>Sex<select id="meS"><option value="">Prefer not to say</option><option value="m">Male</option><option value="f">Female</option></select></label><label>Age<input type="number" id="meA" min="0" max="120" step="1" inputmode="numeric"></label></div>
   </div>
   <div class="tools"><button id="saveSet" type="button">Save</button><button id="reset">Start over</button><span id="rsAsk" hidden style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap">Erase your drinks and every logged day? <button id="rsYes" style="background:#ff6f59;color:#fff">Yes, start over</button><button id="rsNo">Cancel</button></span></div>
@@ -823,6 +823,7 @@ const af=k=>k>0&&bz(k-1)&&!bz(k);if(af(i))return FEEL_AFTER[nth(i,af)%FEEL_AFTER
  if(d<=FEEL.length)return FEEL[d-1];
  return FEEL_LATER[(d-FEEL.length-1)%FEEL_LATER.length];
 }
+(function(){const u=navigator.userAgent,ipad=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),tab=ipad||(/Android/.test(u)&&!/Mobile/.test(u)),ph=!tab&&/iPhone|iPod|Android.*Mobile|Mobile/.test(u),w=ph?"phone":tab?"tablet":"computer";document.querySelectorAll(".devw").forEach(e=>e.textContent=w)})();
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function burst(el,txt){if(RM||!el)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,C=["#c8ec7a","#00463c","#7fd1ae","#ffd166"];
  for(let k=0;k<18;k++){const p=document.createElement("i");p.className="fx-p";const a=Math.PI*2*k/18+Math.random()*.3,d=50+Math.random()*60;p.style.cssText=`left:${cx-4}px;top:${cy-4}px;background:${C[k%4]};--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d).toFixed(0)}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),950)}
