@@ -51,6 +51,11 @@ h1{font:700 clamp(30px,7vw,42px)/1.05 "Inter Tight",sans-serif;margin:0 0 10px}
 </style>
 </head>
 <body>
+<script>/* IMPORTLOG: log carried over from the old link; it rides in the # part of the address, which browsers never send to the server */
+(function(){var m=location.hash.match(/^#import=(.+)$/);if(!m)return;try{var n=JSON.parse(decodeURIComponent(m[1]));var K="boozebegone_v2",c=null;try{c=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
+var cnt=function(x){return x&&x.log?Object.keys(x.log).length:0};if(n&&n.log&&cnt(n)>=cnt(c)){localStorage.setItem(K,JSON.stringify(n));window.__moved=1}}catch(e){}
+history.replaceState(null,"",location.pathname+location.search)})();
+</script>
 <style>
 .pwabar{display:flex;align-items:center;gap:12px;background:#c8ec7a;color:#00382f;padding:10px 14px;font:600 14px/1.4 Inter,system-ui,sans-serif}
 .pwabar[hidden]{display:none}
@@ -1166,6 +1171,7 @@ try{history.scrollRestoration="manual"}catch(e){}window.scrollTo(0,0);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
  }
  $("updBtn").onclick=()=>location.reload();
+ if(window.__moved){const t=document.createElement("div");t.className="pwabar";t.innerHTML="<div class=pt><b>Your log moved over</b>Everything you logged on the old link is here now.</div>";document.body.insertBefore(t,document.body.firstChild);setTimeout(()=>t.remove(),6000)}
  $("howX").onclick=()=>{$("howto").hidden=true};$("howto").addEventListener("click",e=>{if(e.target.id==="howto")$("howto").hidden=true});
 })();
 </script>
