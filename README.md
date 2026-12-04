@@ -2,4 +2,4 @@
 
 Keep it happy, not habit-y.
 
-https://boozebegone.github.io
+https://boozebegone.app
