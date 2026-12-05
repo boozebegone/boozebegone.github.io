@@ -25,6 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
+html{touch-action:manipulation}
+
 /* VOICE: plain, steady, one paragraph a day
    IDEA: a daily log page, one entry per calendar date
    PICTURE: the list itself, today's entry lit
@@ -1323,6 +1325,7 @@ try{history.scrollRestoration="manual"}catch(e){}window.scrollTo(0,0);
     } catch (err) { toast('This browser can’t save that setting'); }
   }
   document.addEventListener('pointerup', hit, true);
+  document.addEventListener('touchend', function (e) { if (e.target.closest && e.target.closest(SEL)) e.preventDefault(); }, { capture: true, passive: false });
 })();
 </script>
 </body>
