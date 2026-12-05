@@ -213,6 +213,19 @@ header .big{margin:10px 0 14px}
 .dwb{width:44px;height:44px;padding:0;border-radius:50%;font:700 14px Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--mut)}
 .dwb[aria-pressed=true]{background:#00463c;border-color:#00463c;color:#fff;box-shadow:0 0 0 3px light-dark(#c8ec7a,#2f5a3a)}
 .dwt{margin:8px 0 0;font-weight:600}
+.dsrch{position:relative;margin-top:12px}
+.dsrch svg{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+.dsrch input{width:100%;box-sizing:border-box;padding-left:38px!important;min-height:48px;font-size:16px}
+.dres{display:flex;flex-direction:column;gap:4px;margin:6px 0 8px;border:1px solid var(--line);border-radius:12px;padding:4px;background:var(--bg)}
+.dr{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:0;background:transparent;border-radius:9px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.dr:hover,.dr:focus-visible{background:var(--card)}
+.dr b{font-size:15px}.dr span{font-size:12.5px;color:var(--mut)}
+.dr.own{border-top:1px solid var(--line);border-radius:0 0 9px 9px}
+.addb{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;margin-top:12px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}
+.addb svg{width:20px;height:20px;transition:transform .2s}.addb[aria-expanded=true]{border-color:#00463c}.addb[aria-expanded=true] svg{transform:rotate(180deg)}
+.dpanel{border:1.5px solid #00463c;border-top:0;border-radius:0 0 12px 12px;margin-top:-8px;padding:14px 8px 8px;background:var(--bg)}
+.dpanel .dsrch{margin-top:0}.dpanel .dres{max-height:340px;overflow-y:auto;border:0;margin:6px 0 0;padding:0;-webkit-overflow-scrolling:touch}
+.dgh{position:sticky;top:0;background:var(--bg);font:700 12px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:12px 12px 6px;z-index:1}
 .pdt{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;margin-top:12px;font-weight:600;font-size:15px;color:var(--ink)!important;cursor:pointer}
 .pdt input{width:22px;height:22px;accent-color:#00463c;margin:0}
 .pdt[hidden]{display:none!important}
@@ -277,7 +290,12 @@ header .big{margin:10px 0 14px}
   <p class="hint"><span id="tqh">Pick what you drank on a typical drinking day and set how many.</span><span class="tqx"> Prices and calories fill in with typical amounts; change them to match what you pay and pour. Drinks set to 0 per day only show up when you log a boozy day.</span></p>
   <div class="pdtabs" id="pdtabs" hidden></div>
   <div id="types"></div>
-  <select id="pick" aria-label="Add a drink"></select>
+  <button type="button" class="addb" id="addBtn" aria-expanded="false" aria-controls="dpanel"><span>+ Add a drink…</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="dpanel" id="dpanel" hidden>
+  <div class="dsrch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="dq" type="search" placeholder="Search, like bud or marg" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search drinks" aria-controls="dres"></div>
+  <div id="dres" class="dres" role="list"></div>
+  </div>
+  <select id="pick" aria-label="Add a drink" hidden></select>
   <datalist id="dl"></datalist>
   <p class="tsum" id="tsum"></p>
   <h3 class="sh">About you <span style="font-weight:400;color:var(--mut)">(optional, but worth it)</span></h3>
@@ -1245,6 +1263,27 @@ $("types").addEventListener("change",e=>{const sl=e.target.closest(".tsel");if(!
 $("types").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;st.types=st.types.filter(x=>x.id!==b.dataset.rm);save();renderTypes();render()});
 $("pick").innerHTML=pickOpts("+ Add a drink…");
 $("dl").innerHTML=PFLAT.map(d=>`<option value="${esc(d[0])}">`).join("");
+{const grpOf=n=>{const g=PRE.find(g=>g[1].some(d=>d[0]===n));return g?g[0]:""};
+ const norm=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/'/g,"").replace(/[^a-z0-9 ]/g," ");
+ const KW=[["Light beer","bud light coors light miller lite michelob ultra natural light busch light"],["Regular beer","budweiser bud coors banquet pbr pabst modelo corona heineken stella yuengling lager pilsner"],["IPA","ale pale hazy craft"],["Hard seltzer","white claw truly high noon vizzy"],["Hard cider","angry orchard"],["Shot of liquor","tequila vodka rum gin whiskey whisky fireball jager jagermeister patron"],["Double shot","tequila vodka rum gin whiskey whisky"],["Whiskey or bourbon","jack daniels jameson makers mark jim beam crown royal bulleit woodford whisky scotch rye"],["Bourbon on the rocks","jack daniels jameson makers mark jim beam crown royal bulleit woodford whisky scotch rye"],["Vodka soda","titos grey goose"],["Champagne","sparkling mimosa"],["Rum and Coke","captain morgan bacardi"],["Bug juice","bug"]];
+ const kwOf=n=>KW.filter(k=>n.startsWith(k[0])||n.startsWith("Double "+k[0].toLowerCase())||n.toLowerCase().startsWith("double "+k[0].toLowerCase())).map(k=>k[1]).join(" ");
+ const row=d=>`<button type="button" class="dr" data-add="${esc(d[0])}"><b>${esc(d[0])}</b><span>$${d[1]} · ${d[2]} cal</span></button>`;
+ const show=()=>{const q=norm($("dq").value).trim();const el=$("dres");if(!q){el.innerHTML=PRE.map(g=>`<div class="dgh">${esc(g[0])}</div>`+g[1].map(row).join("")).join("")+`<button type="button" class="dr own" data-own="1"><b>Something else</b><span>Type your own drink, price and calories</span></button>`;return}
+  const ws=q.split(/\s+/);
+  const sc=d=>{const n=norm(d[0])+" "+kwOf(d[0]),w=n.split(/\s+/);let all=true,st=0;for(const x of ws){if(w.some(y=>y.startsWith(x)))st++;else if(!n.includes(x)){all=false;break}}return all?(n.startsWith(q)?3:0)+st:-1};
+  const hits=PFLAT.map(d=>[d,sc(d)]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
+  el.innerHTML=hits.map(d=>`<button type="button" class="dr" data-add="${esc(d[0])}"><b>${esc(d[0])}</b><span>${esc(grpOf(d[0]))} · $${d[1]} · ${d[2]} cal</span></button>`).join("")+`<button type="button" class="dr own" data-own="1"><b>Add "${esc($("dq").value.trim().slice(0,40))}" as your own drink</b><span>${hits.length?"Not on the list? Set the price and calories yourself.":"No match on the list. Set the price and calories yourself."}</span></button>`;el.hidden=false};
+ $("dq").addEventListener("input",()=>{show();$("dres").scrollTop=0});
+ const openP=o=>{$("dpanel").hidden=!o;$("addBtn").setAttribute("aria-expanded",String(o));if(o){$("dq").value="";show();$("dres").scrollTop=0;setTimeout(()=>{$("dq").focus({preventScroll:true});$("addBtn").scrollIntoView({block:"start",behavior:"smooth"})},30)}};
+ $("addBtn").addEventListener("click",()=>openP($("dpanel").hidden));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dpanel").hidden)openP(false)});
+ $("dq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const b=$("dres").querySelector(".dr");if(b)b.click()}});
+ $("dres").addEventListener("click",e=>{const b=e.target.closest(".dr");if(!b)return;
+  if(b.dataset.own){const nm=$("dq").value.trim().slice(0,40);openP(false);st.types.push({id:nid(),n:nm,q:1,c:0,k:0,own:1})}
+  else{const d=PFLAT.find(x=>x[0]===b.dataset.add);if(!d)return;st.types.push({id:nid(),n:d[0],q:1,c:d[1],k:d[2]});openP(false)}
+  $("dq").value="";save();renderTypes();render();
+  const rows=$("types").querySelectorAll(".trow"),last=rows[rows.length-1];if(last){const f=last.querySelector(b.dataset.own?"[data-f=c]":"[data-f=q]");if(f){f.focus();f.select&&f.select()}}});
+}
 $("pick").addEventListener("change",e=>{const v=e.target.value;e.target.value="";if(!v)return;const d=PFLAT.find(x=>x[0]===v);st.types.push(d?{id:nid(),n:d[0],q:1,c:d[1],k:d[2]}:{id:nid(),n:"",q:1,c:0,k:0});save();renderTypes();render();const rows=$("types").querySelectorAll(".trow");const last=rows[rows.length-1];if(last){const f=last.querySelector(d?"[data-f=q]":".tname");if(f){f.focus();if(d&&f.select)f.select()}}});
 $("types").addEventListener("change",e=>{if(e.target.dataset.f!=="n")return;const r=e.target.closest(".trow"),ty=r&&tById(r.dataset.t);if(!ty)return;const d=PFLAT.find(x=>x[0].toLowerCase()===ty.n.trim().toLowerCase());if(d&&!(+ty.c)&&!(+ty.k)){ty.c=d[1];ty.k=d[2];save();renderTypes();render()}});
 const rsAsk=on=>{$("reset").hidden=on;$("rsAsk").hidden=!on;$("rsAsk").style.display=on?"inline-flex":"none"};
