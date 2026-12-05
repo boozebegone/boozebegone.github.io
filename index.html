@@ -49,6 +49,8 @@ h1{font:700 clamp(30px,7vw,42px)/1.05 "Inter Tight",sans-serif;margin:0 0 10px}
 .tally span{font-size:13px;color:#cfe3d9}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>window.goatcounter = { path: function () { return '/'; } };</script>
+<script data-goatcounter="https://boozebegone.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <script>/* IMPORTLOG: log carried over from the old link; it rides in the # part of the address, which browsers never send to the server */
@@ -1289,7 +1291,7 @@ try{history.scrollRestoration="manual"}catch(e){}window.scrollTo(0,0);
  }
  $("instBtn").onclick=async()=>{const e=window._bip;if(!e)return;e.prompt();try{await e.userChoice}catch(x){}$("instBar").hidden=true};
  $("instX").onclick=()=>{$("instBar").hidden=true;try{localStorage.setItem("bbg_inst_x","1")}catch(e){}};
- window.addEventListener("appinstalled",()=>{$("instBar").hidden=true});
+ window.addEventListener("appinstalled",()=>{$("instBar").hidden=true;try{window.goatcounter.count({path:"installed",title:"installed",event:true})}catch(e){}});
  if("serviceWorker" in navigator){
   const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js").catch(()=>{});
@@ -1301,5 +1303,6 @@ try{history.scrollRestoration="manual"}catch(e){}window.scrollTo(0,0);
  $("howX").onclick=()=>{$("howto").hidden=true};$("howto").addEventListener("click",e=>{if(e.target.id==="howto")$("howto").hidden=true});
 })();
 </script>
+<script>window.addEventListener("load",()=>setTimeout(()=>{try{if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)window.goatcounter.count({path:"opened-from-home-screen",title:"opened-from-home-screen",event:true})}catch(e){}},1500));</script>
 </body>
 </html>
