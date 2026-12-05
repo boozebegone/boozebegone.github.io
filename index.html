@@ -213,8 +213,17 @@ header .big{margin:10px 0 14px}
 .dwb{width:44px;height:44px;padding:0;border-radius:50%;font:700 14px Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--mut)}
 .dwb[aria-pressed=true]{background:#00463c;border-color:#00463c;color:#fff;box-shadow:0 0 0 3px light-dark(#c8ec7a,#2f5a3a)}
 .dwt{margin:8px 0 0;font-weight:600}
+.pdt{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;margin-top:12px;font-weight:600;font-size:15px;color:var(--ink)!important;cursor:pointer}
+.pdt input{width:22px;height:22px;accent-color:#00463c;margin:0}
+.pdt[hidden]{display:none!important}
+.pdtabs{margin:12px 0 4px}
+.pdts{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.pdb{flex:0 0 auto;min-width:64px;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 10px;font:inherit;cursor:pointer}
+.pdb b{font-size:15px}.pdb span{font-size:12px;color:var(--mut)}
+.pdb[aria-pressed=true]{background:#00463c;border-color:#00463c;color:#fff;box-shadow:0 0 0 3px light-dark(#c8ec7a,#2f5a3a)}.pdb[aria-pressed=true] span{color:#cfe3d9}
 .seg button{flex:1 1 0;min-width:0;font-size:13px;white-space:nowrap;padding:0 4px}
-.trk .tqx{display:none}
+.trk .tqx,.pdm .tqx{display:none}
+.pdm .qlab{color:light-dark(#00463c,#c8ec7a);font-weight:700}
 .trk .qlab{display:none}
 .limrow{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-weight:600;font-size:15px}
 .limi{display:flex;align-items:center;gap:8px;font-weight:400;color:var(--mut)}
@@ -259,12 +268,14 @@ header .big{margin:10px 0 14px}
   <div class="seg" id="wkseg" role="group" aria-label="How to count"><button type="button" data-wk="0">Set days</button><button type="button" data-wk="1">Weekly avg</button><button type="button" data-wk="2">Just track it</button></div>
   <div id="dwbox"><p class="hint" style="margin-bottom:8px">Tap each day you usually drank. Green means picked; tap again to unpick.</p>
   <div class="dws" id="dws" role="group" aria-label="Usual drinking days"></div>
-  <p class="hint dwt" id="dwt"></p></div>
+  <p class="hint dwt" id="dwt"></p>
+  <label class="pdt"><input type="checkbox" id="pdOn"> Different amounts on different days</label></div>
   <p class="hint" id="wkhint" hidden style="margin-bottom:0">No set days? No problem. Enter about how many of each drink you had in a typical week, and the app spreads it evenly across every day.</p>
   <div id="trkbox" hidden><p class="hint" style="margin-bottom:0">Only drink now and then? No history needed. Log the days you drink and the app shows what you had and spent. After about 4 weeks it learns your usual and shows how you compare.</p>
   <label class="limrow"><span>Weekly limit (optional)</span><span class="limi"><input type="number" id="lim" min="0" step="1" inputmode="numeric" placeholder="6"> drinks a week</span></label></div>
   <p class="hint" id="tq" style="margin:14px 0 6px">What did a drinking day look like?</p>
   <p class="hint"><span id="tqh">Pick what you drank on a typical drinking day and set how many.</span><span class="tqx"> Prices and calories fill in with typical amounts; change them to match what you pay and pour. Drinks set to 0 per day only show up when you log a boozy day.</span></p>
+  <div class="pdtabs" id="pdtabs" hidden></div>
   <div id="types"></div>
   <select id="pick" aria-label="Add a drink"></select>
   <datalist id="dl"></datalist>
@@ -623,7 +634,12 @@ const WK=()=>st.wk===1,TRK=()=>st.wk===2;
 const dwE=()=>!WK()&&dw().some(Boolean)?dw():[1,1,1,1,1,1,1];
 const nDW=()=>dwE().filter(Boolean).length||7;
 const isDD=i=>!!dwE()[dOf(i).getDay()];
-const base=()=>TRK()?{q:0,c:0,k:0}:st.types.reduce((a,t)=>{const q=(+t.q||0)/(WK()?7:1);return{q:a.q+q,c:a.c+q*(+t.c||0),k:a.k+q*(+t.k||0)}},{q:0,c:0,k:0});
+let pdSel=6;
+const PD=()=>!st.wk&&st.pd===1;
+const qOn=(t,wd)=>PD()&&wd!=null&&Array.isArray(t.qd)?(+t.qd[wd]||0):(+t.q||0);
+const baseW=wd=>TRK()?{q:0,c:0,k:0}:st.types.reduce((a,t)=>{const q=qOn(t,wd)/(WK()?7:1);return{q:a.q+q,c:a.c+q*(+t.c||0),k:a.k+q*(+t.k||0)}},{q:0,c:0,k:0});
+const pdDays=()=>dwE().map((x,k)=>x?k:-1).filter(k=>k>=0);
+const base=i=>{if(i!=null)return baseW(dOf(i).getDay());if(!PD())return baseW(null);const ds=pdDays(),z={q:0,c:0,k:0};ds.forEach(k=>{const b=baseW(k);z.q+=b.q/ds.length;z.c+=b.c/ds.length;z.k+=b.k/ds.length});return z};
 const FEEL=[
 "The first night is mostly habit. You might reach for a drink around your usual time. Swap in something fizzy and cold, and tomorrow you wake up hangover-free.",
 "Possibly a little cranky or craving sugar. That's your blood sugar finding its footing. Have the dessert; it's a fair trade.",
@@ -959,7 +975,8 @@ function sdOf(t){if(!t)return 1;if(+t.sd>0)return +t.sd;const n=(t.n||"").toLowe
  if(n.includes("long island"))return dbl?4:2;
  if(n.includes("whiskey or bourbon")||n.includes("on the rocks"))return dbl?2.67:1.33;
  if(dbl)return 2;if(n.includes("tall can"))return 1.33;if(n.includes("large pour"))return 1.8;return 1}
-const baseSD=()=>TRK()?0:st.types.reduce((a,t)=>a+(+t.q||0)/(WK()?7:1)*sdOf(t),0);
+const baseSDW=wd=>TRK()?0:st.types.reduce((a,t)=>a+qOn(t,wd)/(WK()?7:1)*sdOf(t),0);
+const baseSD=i=>{if(i!=null)return baseSDW(dOf(i).getDay());if(!PD())return baseSDW(null);const ds=pdDays();return ds.reduce((a,k)=>a+baseSDW(k),0)/ds.length};
 const hadSD=i=>sumLog(i,t=>sdOf(t));
 const BODY=[
 {n:"Liver",ic:"liver",tau:21,hit:2.5,st:[
@@ -1103,7 +1120,7 @@ function renderRec(N,t){
  draw();
 }
 function renderTypes(){
- $("types").innerHTML=st.types.length?st.types.map(t=>{const pre=PFLAT.some(d=>d[0]===t.n),own=!pre||t.own;return `<div class="trow" data-t="${t.id}"><div class="tcol"><select class="tsel" aria-label="Drink">${PRE.map(g=>`<optgroup label="${g[0]}">${g[1].map(d=>`<option value="${d[0]}"${d[0]===t.n?" selected":""}>${d[0]}</option>`).join("")}</optgroup>`).join("")}<option value="__own"${own?" selected":""}>${own&&t.n?esc(t.n)+" (your own)":"Type your own…"}</option></select>${own?`<input class="tname" data-f="n" autocomplete="off" value="${esc(t.n)}" placeholder="Drink name, like Maker's Mark or house red" aria-label="Drink name">`:""}</div><button class="rm" data-rm="${t.id}" aria-label="Remove ${esc(t.n||"drink")}">×</button><div class="nums"><label class="qlab">${WK()?"Per week":"Per day"}<input type="number" data-f="q" min="0" step="0.5" value="${+t.q||0}"></label><label>$ each<input type="number" data-f="c" min="0" step="0.5" value="${+t.c||0}"></label><label>Calories each<input type="number" data-f="k" min="0" step="5" value="${+t.k||0}"></label></div></div>`}).join(""):`<p class="hint">No drinks added yet. Use the menu below to add one.</p>`;
+ $("types").innerHTML=st.types.length?st.types.map(t=>{const pre=PFLAT.some(d=>d[0]===t.n),own=!pre||t.own;return `<div class="trow" data-t="${t.id}"><div class="tcol"><select class="tsel" aria-label="Drink">${PRE.map(g=>`<optgroup label="${g[0]}">${g[1].map(d=>`<option value="${d[0]}"${d[0]===t.n?" selected":""}>${d[0]}</option>`).join("")}</optgroup>`).join("")}<option value="__own"${own?" selected":""}>${own&&t.n?esc(t.n)+" (your own)":"Type your own…"}</option></select>${own?`<input class="tname" data-f="n" autocomplete="off" value="${esc(t.n)}" placeholder="Drink name, like Maker's Mark or house red" aria-label="Drink name">`:""}</div><button class="rm" data-rm="${t.id}" aria-label="Remove ${esc(t.n||"drink")}">×</button><div class="nums"><label class="qlab">${WK()?"Per week":PD()?"On "+DWL[pdSel].slice(0,3):"Per day"}<input type="number" data-f="q" min="0" step="0.5" value="${PD()?qOn(t,pdSel):+t.q||0}"></label><label>$ each<input type="number" data-f="c" min="0" step="0.5" value="${+t.c||0}"></label><label>Calories each<input type="number" data-f="k" min="0" step="5" value="${+t.k||0}"></label></div></div>`}).join(""):`<p class="hint">No drinks added yet. Use the menu below to add one.</p>`;
 }
 function renderTrk(t){
  const el=$("trk");el.hidden=false;
@@ -1129,9 +1146,10 @@ function renderTrk(t){
 function renderBase(){
  const B=base();
  if(TRK()){$("tsum").textContent=st.types.length?"Just tracking: no before numbers needed. These fill in prices and calories when you log.":"Add the drinks you usually have below.";$("setsum").textContent=["Just tracking"].concat(+st.lim>0?[`limit ${st.lim} a week`]:[],["Day 1 "+dOf(0).toLocaleDateString("en-US",{month:"short",day:"numeric"})]).join(" · ");return}
- const txt=B.q>0&&WK()?`Before: ${fmtN(Math.round(B.q*70)/10)} drink${Math.round(B.q*7)===1?"":"s"}, ${usd(B.c*7)} and ${Math.round(B.k*7).toLocaleString()} calories a week (about ${fmtN(Math.round(B.q*10)/10)} a day)`:B.q>0?`Before: ${fmtN(B.q)} drink${B.q===1?"":"s"}, ${usd(B.c)} and ${Math.round(B.k).toLocaleString()} calories ${nDW()<7?"on a drinking day ("+nDW()+" day"+(nDW()===1?"":"s")+" a week)":"a day"}`:"Add your usual drinks below to see what you're saving";
+ const pdx=PD()?(()=>{const ds=[1,2,3,4,5,6,0].filter(k=>pdDays().includes(k)),w=ds.reduce((a,k)=>{const b=baseW(k);return{q:a.q+b.q,c:a.c+b.c,k:a.k+b.k}},{q:0,c:0,k:0});return{w,list:ds.map(k=>DWL[k].slice(0,3)+" "+fmtN(baseW(k).q)).join(", ")}})():null;
+ const txt=pdx&&pdx.w.q>0?`Before: ${fmtN(pdx.w.q)} drinks, ${usd(pdx.w.c)} and ${Math.round(pdx.w.k).toLocaleString()} calories a week (${pdx.list})`:B.q>0&&WK()?`Before: ${fmtN(Math.round(B.q*70)/10)} drink${Math.round(B.q*7)===1?"":"s"}, ${usd(B.c*7)} and ${Math.round(B.k*7).toLocaleString()} calories a week (about ${fmtN(Math.round(B.q*10)/10)} a day)`:B.q>0?`Before: ${fmtN(B.q)} drink${B.q===1?"":"s"}, ${usd(B.c)} and ${Math.round(B.k).toLocaleString()} calories ${nDW()<7?"on a drinking day ("+nDW()+" day"+(nDW()===1?"":"s")+" a week)":"a day"}`:"Add your usual drinks below to see what you're saving";
  $("tsum").textContent=txt;
- {const m=me(),bits=[];if(B.q>0)bits.push(WK()?`${fmtN(Math.round(B.q*70)/10)} drinks a week, ${usd(B.c*7)}`:`${fmtN(B.q)} drink${B.q===1?"":"s"} a drinking day, ${usd(B.c)}`+(WK()?"":(nDW()<7?` (${dwE().map((x,k)=>x?DWL[k].slice(0,3):"").filter(Boolean).join(", ")})`:", every day")));else bits.push("Add your usual drinks to get started");if(+m.w>0)bits.push(m.w+" lb");if(m.sex)bits.push(m.sex==="f"?"female":"male");if(+m.age>0)bits.push("age "+m.age);bits.push("Day 1 "+dOf(0).toLocaleDateString("en-US",{month:"short",day:"numeric"}));$("setsum").textContent=bits.join(" · ")}
+ {const m=me(),bits=[];if(pdx&&pdx.w.q>0)bits.push(`${fmtN(pdx.w.q)} drinks a week, ${usd(pdx.w.c)} (${pdx.list})`);else if(B.q>0)bits.push(WK()?`${fmtN(Math.round(B.q*70)/10)} drinks a week, ${usd(B.c*7)}`:`${fmtN(B.q)} drink${B.q===1?"":"s"} a drinking day, ${usd(B.c)}`+(WK()?"":(nDW()<7?` (${dwE().map((x,k)=>x?DWL[k].slice(0,3):"").filter(Boolean).join(", ")})`:", every day")));else bits.push("Add your usual drinks to get started");if(+m.w>0)bits.push(m.w+" lb");if(m.sex)bits.push(m.sex==="f"?"female":"male");if(+m.age>0)bits.push("age "+m.age);bits.push("Day 1 "+dOf(0).toLocaleDateString("en-US",{month:"short",day:"numeric"}));$("setsum").textContent=bits.join(" · ")}
 }
 const PIC={cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-7"/><path d="M14 8h6v6"/></svg>',down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l6 6 4-4 6 7"/><path d="M14 16h6v-6"/></svg>',star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',glass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12l-1.5 17h-9z"/><path d="M7 9h10"/></svg>'};
 function renderPatterns(t){
@@ -1167,17 +1185,17 @@ function render(){
  Object.keys(st.log).forEach(k=>{if(+k<=t)drinks+=had(+k)});
  {const K=t>=0?streaks(t):null;$("h").textContent=K?`${K.sober} sober day${K.sober===1?"":"s"}`:"Day 1 is coming up";$("sub").textContent=K?`Day ${t+1} since ${dOf(0).toLocaleDateString("en-US",{month:"short",day:"numeric"})} · ${K.cur}-day streak`:`Starts ${dOf(0).toLocaleDateString("en-US",{month:"short",day:"numeric"})}`}
  const N=Math.max(1,t+1);
- const daySave=i=>isDD(i)?Math.max(0,B.c-hadCost(i)):0,dayCal=i=>isDD(i)?Math.max(0,B.k-hadCal(i)):0,daySkip=i=>isDD(i)?Math.max(0,B.q-had(i)):0;
+ const daySave=i=>isDD(i)?Math.max(0,base(i).c-hadCost(i)):0,dayCal=i=>isDD(i)?Math.max(0,base(i).k-hadCal(i)):0,daySkip=i=>isDD(i)?Math.max(0,base(i).q-had(i)):0;
  let cuShown=0;
  let run=0,html="",rSkip=0,rHad=0,rCal=0,rSD=0;const bsd0=baseSD();const SD=sim(N);
  for(let i=0;i<N;i++){
   const d=dOf(i),v=st.log[i],h=had(i),past=i<=t;
-  if(past){run+=daySave(i);rSkip+=daySkip(i);rHad+=h;rCal+=dayCal(i);rSD+=isDD(i)?Math.max(0,bsd0-hadSD(i)):0}
+  if(past){run+=daySave(i);rSkip+=daySkip(i);rHad+=h;rCal+=dayCal(i);rSD+=isDD(i)?Math.max(0,baseSD(i)-hadSD(i)):0}
   const ds=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:d.getFullYear()!==new Date().getFullYear()?"numeric":undefined});
   const money=past&&TRK()?(isSlip(v)?`<div class="money"><span>Drinks <b>${h}</b></span><span>Spent <b>${usd(hadCost(i))}</b></span><span>Calories <b>${Math.round(hadCal(i)).toLocaleString()}</b></span></div>`:""):past?`<div class="money"><span>Saved <b>${usd(daySave(i))}</b></span><span>Total <b>${usd(run)}</b></span></div><div class="money"><span>Skipped <b>${fmtN(daySkip(i))}</b> drink${daySkip(i)===1?"":"s"}</span><span>Total skipped <b>${Math.round(rSkip).toLocaleString()}</b></span><span>Drinks had <b>${h}</b> (total ${rHad})</span></div><div class="money"><span>Calories saved <b>${Math.round(dayCal(i)).toLocaleString()}</b></span><span>Total <b>${Math.round(rCal).toLocaleString()}</b></span></div>`:`<div class="money"><span>${isDD(i)?"Saves "+usd(B.c):"Not one of your usual drinking days"}</span></div>`;
   let slipUI="";
   if(isSlip(v)){
-   const ids=st.types.filter(x=>TRK()||(+x.q>0)||v[x.id]).map(x=>x.id).concat(Object.keys(v).filter(k=>!tById(k)));
+   const ids=st.types.filter(x=>TRK()||(+x.q>0)||(PD()&&Array.isArray(x.qd)&&x.qd.some(n=>+n>0))||v[x.id]).map(x=>x.id).concat(Object.keys(v).filter(k=>!tById(k)));
    slipUI=`<div class="slipbox"><p class="sq">What did you have?</p><p style="margin:0;font-size:14px;color:var(--mut)">Prices start at your usual amounts. Type over one if you paid more at a bar or less at home.</p>${ids.map(id=>{const ty=tById(id),nm=ty?(ty.n||"Drink"):"Removed drink",n=v[id]||0,po=st.px&&st.px[i]&&st.px[i][id],pe=po!=null?po:(ty?+ty.c||0:0);return `<div class="step" style="flex-wrap:wrap"><span class="tn">${esc(nm)}</span><button data-i="${i}" data-t="${id}" data-a="minus" aria-label="One less ${esc(nm)}">−</button><output>${n}</output><button data-i="${i}" data-t="${id}" data-a="plus" aria-label="One more ${esc(nm)}">+</button>${n?`<label style="flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 4px">$ each <input type="number" inputmode="decimal" min="0" step="0.25" data-i="${i}" data-px="${id}" value="${pe}" aria-label="Price each for ${esc(nm)}" style="width:96px;font:16px Inter,sans-serif;padding:6px 10px;min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"></label>`:""}</div>`}).join("")}<select class="spick" data-i="${i}" aria-label="Add a different drink">${pickOpts("+ Had something else…")}</select><p class="tot">${h?`Total: ${h} drink${h===1?"":"s"}, ${usd(hadCost(i))}, ${Math.round(hadCal(i)).toLocaleString()} calories`:"Tap + next to what you had."}</p></div>${h>0?`<div class="set">${setback(i,h)}</div>`:""}`;
   }
   const logged=i<t&&(i in st.log),open=i<t&&!(i in st.log);
@@ -1205,18 +1223,22 @@ function render(){
  renderRec(N,t);renderBody(t,N,rCal,rSD,run);renderBadges(t,run);renderPatterns(t);
  $("dws").innerHTML=dw().map((x,k)=>`<button type="button" class="dwb" data-dw="${k}" aria-pressed="${!!x}" aria-label="${DWL[k]}">${DWN[k]}</button>`).join("");
  {const p=dw().map((x,k)=>x?DWL[k].slice(0,3):"").filter(Boolean);$("dwt").textContent=p.length?`Picked: ${p.join(", ")}`:"None picked yet, so every day counts as a drinking day."}
- {const m=st.wk||0,w=m===1,k=m===2;document.querySelectorAll("#wkseg [data-wk]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.wk===m)));$("dwbox").hidden=m!==0;$("wkhint").hidden=!w;$("trkbox").hidden=!k;document.body.classList.toggle("trk",k);$("tq").textContent=k?"What do you usually drink?":w?"What did a typical week look like?":"What did a drinking day look like?";$("tqh").textContent=k?"Add the drinks you usually have, with what you pay. Prices and calories then fill in when you log a boozy day.":w?"Pick what you drank in a typical week and set how many of each.":"Pick what you drank on a typical drinking day and set how many.";if(document.activeElement!==$("lim"))$("lim").value=+st.lim>0?st.lim:""}
+ {const on=PD(),ds=pdDays();$("pdOn").checked=on;$("pdOn").parentElement.hidden=!!st.wk;if(on&&!ds.includes(pdSel))pdSel=ds[ds.length-1];
+  $("pdtabs").hidden=!on;if(on)$("pdtabs").innerHTML=`<p class="hint" style="margin:0 0 6px">Pick a day, then set what you usually had that day.</p><div class="pdts">`+[1,2,3,4,5,6,0].filter(k=>ds.includes(k)).map(k=>{const b=baseW(k);return`<button type="button" class="pdb" data-pd="${k}" aria-pressed="${k===pdSel}"><b>${DWL[k].slice(0,3)}</b><span>${fmtN(b.q)} drink${b.q===1?"":"s"}</span></button>`}).join("")+`</div>`}
+ {const m=st.wk||0,w=m===1,k=m===2;document.querySelectorAll("#wkseg [data-wk]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.wk===m)));$("dwbox").hidden=m!==0;$("wkhint").hidden=!w;$("trkbox").hidden=!k;document.body.classList.toggle("trk",k);const pd=PD();document.body.classList.toggle("pdm",pd);$("tq").textContent=k?"What do you usually drink?":w?"What did a typical week look like?":pd?"What did each day look like?":"What did a drinking day look like?";$("tqh").textContent=pd?"Add every drink you had on any of those days, then tap each day below and set how many.":k?"Add the drinks you usually have, with what you pay. Prices and calories then fill in when you log a boozy day.":w?"Pick what you drank in a typical week and set how many of each.":"Pick what you drank on a typical drinking day and set how many.";if(document.activeElement!==$("lim"))$("lim").value=+st.lim>0?st.lim:""}
  $("wdw").hidden=nDW()<5;
  {let g=0;for(let i=0;i<t;i++)if(!(i in st.log))g++;$("gapbar").hidden=true;$("gapTxt").textContent=g?`${g} past day${g===1?"":"s"} not logged yet`:""}
  $("list").innerHTML=html;
 }
 $("start").value=st.start;
 $("start").addEventListener("change",e=>{if(e.target.value){st.start=e.target.value;save();render()}});
-$("types").addEventListener("input",e=>{const r=e.target.closest(".trow"),f=e.target.dataset.f;if(!r||!f)return;const ty=tById(r.dataset.t);if(!ty)return;if(f==="n"){ty.n=e.target.value.slice(0,40);const o=r.querySelector('.tsel option[value="__own"]');if(o)o.textContent=ty.n?ty.n+" (your own)":"Type your own…"}else{const x=parseFloat(e.target.value);ty[f]=x>=0?x:0}save();render()});
+$("types").addEventListener("input",e=>{const r=e.target.closest(".trow"),f=e.target.dataset.f;if(!r||!f)return;const ty=tById(r.dataset.t);if(!ty)return;if(f==="n"){ty.n=e.target.value.slice(0,40);const o=r.querySelector('.tsel option[value="__own"]');if(o)o.textContent=ty.n?ty.n+" (your own)":"Type your own…"}else{const x=parseFloat(e.target.value),y=x>=0?x:0;if(f==="q"&&PD()){if(!Array.isArray(ty.qd))ty.qd=Array(7).fill(+ty.q||0);ty.qd[pdSel]=y}else ty[f]=y}save();render()});
 $("saveSet").addEventListener("click",()=>{save();$("usual").open=false;$("usual").scrollIntoView({block:"nearest",behavior:RM?"auto":"smooth"});burst($("usual").querySelector(".sbtn"),"Saved")});
 $("wkseg").addEventListener("click",e=>{const b=e.target.closest("[data-wk]");if(!b)return;const w=+b.dataset.wk,cur=st.wk||0;if(w===cur)return;const ty=st.types;if(w<2&&cur<2)ty.forEach(t=>{const q=+t.q||0;if(!q)return;t.q=w?Math.round(q*(st.dw&&st.dw.some(Boolean)?st.dw.filter(Boolean).length:7)):Math.max(1,Math.round(q/7))});st.wk=w;save();renderTypes();render()});
 $("lim").addEventListener("input",e=>{st.lim=Math.max(0,parseInt(e.target.value)||0);save();render()});
-$("dws").addEventListener("click",e=>{const b=e.target.closest("[data-dw]");if(!b)return;const a=dw(),k=+b.dataset.dw;a[k]=a[k]?0:1;save();render()});
+$("pdOn").addEventListener("change",e=>{if(e.target.checked){st.pd=1;const ds=pdDays();pdSel=ds.includes(6)?6:ds[ds.length-1]}else{const ds=pdDays();st.types.forEach(t=>{if(Array.isArray(t.qd)&&ds.length){t.q=Math.round(ds.reduce((a,k)=>a+(+t.qd[k]||0),0)/ds.length*2)/2}});st.pd=0}save();renderTypes();render()});
+$("pdtabs").addEventListener("click",e=>{const b=e.target.closest("[data-pd]");if(!b)return;pdSel=+b.dataset.pd;renderTypes();render()});
+$("dws").addEventListener("click",e=>{const b=e.target.closest("[data-dw]");if(!b)return;const a=dw(),k=+b.dataset.dw;a[k]=a[k]?0:1;save();render();if(PD())renderTypes()});
 $("types").addEventListener("change",e=>{const sl=e.target.closest(".tsel");if(!sl)return;const r=sl.closest(".trow"),ty=r&&tById(r.dataset.t);if(!ty)return;const v=sl.value;
  if(v==="__own"){const wasPre=PFLAT.some(d=>d[0]===ty.n);ty.own=true;if(wasPre)ty.n="";save();renderTypes();render();const ip=$("types").querySelector(`.trow[data-t="${ty.id}"] .tname`);if(ip)ip.focus();return}
  const d=PFLAT.find(x=>x[0]===v);if(!d)return;ty.n=d[0];ty.c=d[1];ty.k=d[2];delete ty.own;save();renderTypes();render()});
@@ -1252,7 +1274,7 @@ $("list").addEventListener("click",e=>{
  else if(a==="plus"&&isSlip(v)){const k=b.dataset.t;v[k]=Math.min(30,(v[k]||0)+1)}
  else if(a==="minus"&&isSlip(v)){const k=b.dataset.t;if((v[k]||0)>0){v[k]--;if(!v[k])delete v[k]}}
  save();render();
- if(a==="sober"&&v!==0){const dc=$("d"+i),b1=streaks(tIdx()).best;if(b1>b0&&b1>=2)party(dc,b1);else if(dc){dc.classList.add("pop");burst(dc.querySelector("button.s"),base().c>0?"+"+usd(base().c)+" saved":"Nice work")}}
+ if(a==="sober"&&v!==0){const dc=$("d"+i),b1=streaks(tIdx()).best;if(b1>b0&&b1>=2)party(dc,b1);else if(dc){dc.classList.add("pop");burst(dc.querySelector("button.s"),isDD(i)&&base(i).c>0?"+"+usd(base(i).c)+" saved":"Nice work")}}
 });
 renderTypes();
 $("usual").open=base().q===0;
