@@ -216,7 +216,13 @@ header .big{margin:10px 0 14px}
 body:not([data-tab=today]) [data-tab=today],body:not([data-tab=progress]) [data-tab=progress],body:not([data-tab=history]) [data-tab=history],body:not([data-tab=setup]) [data-tab=setup]{display:none!important}
 body:not([data-tab=today]):not([data-tab=history]) #list{display:none}
 body[data-tab=today] #list .day.logged{display:none}
-body[data-tab=today] #pastw{display:none}
+body[data-tab=history] main.wrap{display:flex;flex-direction:column}
+body[data-tab=history] .histh{order:-2}body[data-tab=history] #list{order:-1}
+.histh span{font:500 14px Inter,sans-serif;color:var(--mut);margin-left:6px}
+body[data-tab=history] #pastw .pwin{display:flex;flex-direction:column-reverse}
+body[data-tab=today] #list{display:flex;flex-direction:column}
+body[data-tab=today] #pastw{order:99;margin-top:8px}
+body[data-tab=today] #pastw .pwin{display:none}
 body[data-tab=history] #list>:not(#pastw){display:none}
 body[data-tab=history] #pastw>summary{display:none}
 body:not([data-tab=today]) .tally,body:not([data-tab=today]) .gapbar{display:none!important}
@@ -580,14 +586,14 @@ details.imp li{margin:6px 0}
 @media (prefers-reduced-motion:reduce){.fx-p,.fx-f{display:none}}
 @media (prefers-reduced-motion:reduce){.cf{display:none}.day.party{animation:none}}
 </style>
- <h2 class="histh" data-tab="history">Every day so far</h2>
+ <h2 class="histh" data-tab="history">Past days <span>newest first</span></h2>
  <div id="list"></div>
  <p class="foot" data-tab="progress">General timeline from medical and recovery sources; everyone heals at a different pace. A new day appears each day. Your log is saved in this browser on this device only. <button class="howlink" id="howBtn" type="button">How it works</button></p>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="Sections">
  <button type="button" data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="1.8" fill="currentColor"/></svg><span>Today</span></button>
  <button type="button" data-go="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Progress</span></button>
- <button type="button" data-go="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Journal</span></button>
+ <button type="button" data-go="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>History</span></button>
  <button type="button" data-go="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Setup</span></button>
 </nav>
 <script>
@@ -1485,6 +1491,7 @@ $("usual").open=base().q===0;
 function goTab(n,top){if(!["today","progress","history","setup"].includes(n))n="today";document.body.dataset.tab=n;try{localStorage.setItem("bbg_tab",n)}catch(e){}
  document.querySelectorAll("#tabbar [data-go]").forEach(b=>{if(b.dataset.go===n)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(n==="setup"&&!$("usual").open)$("usual").open=true;if(n==="history"){const pw=$("pastw");if(pw&&!pw.open)pw.open=true}if(top!==false)window.scrollTo(0,0)}
+$("list").addEventListener("click",e=>{if(document.body.dataset.tab!=="today")return;const sm=e.target.closest("#pastw>summary");if(!sm)return;e.preventDefault();e.stopPropagation();goTab("history")},true);
 $("tabbar").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)goTab(b.dataset.go)});
 $("usual").addEventListener("toggle",()=>{if($("usual").open&&document.body.dataset.tab!=="setup")goTab("setup",false)});
 $("list").addEventListener("click",e=>{const m=e.target.closest(".more");if(!m)return;const p=m.previousElementSibling;const f=p.classList.toggle("full");m.textContent=f?"Show less":"Read more"},true);
