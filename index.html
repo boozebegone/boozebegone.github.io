@@ -213,6 +213,27 @@ header .big{margin:10px 0 14px}
 .dwb{width:44px;height:44px;padding:0;border-radius:50%;font:700 14px Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--mut)}
 .dwb[aria-pressed=true]{background:#00463c;border-color:#00463c;color:#fff;box-shadow:0 0 0 3px light-dark(#c8ec7a,#2f5a3a)}
 .dwt{margin:8px 0 0;font-weight:600}
+.jr{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.jr>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-weight:600;font-size:15px;min-height:36px}
+.jr>summary::-webkit-details-marker{display:none}
+.jr>summary svg{width:18px;height:18px;flex:none;color:light-dark(#00463c,#c8ec7a)}
+.jr>summary em{font-style:normal;font-weight:400;font-size:13px;margin-left:auto}
+.jr .jadd{color:var(--mut)}.jr .jdot{background:light-dark(#eef7e3,#1a2a1f);color:light-dark(#00463c,#c8ec7a);padding:3px 10px;border-radius:99px;font-weight:600!important}
+.jq{margin:10px 0 6px;font-weight:600;font-size:14px}.jq span{font-weight:400;color:var(--mut)}
+.jchips{display:flex;flex-wrap:wrap;gap:6px}
+.jc{min-height:36px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.jc[aria-pressed=true]{background:#00463c;border-color:#00463c;color:#fff}
+.jt{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px/1.45 Inter,sans-serif;resize:vertical;min-height:84px}
+.jt:focus{outline:none;border-color:#00463c}
+.jp{margin:6px 0 0;font-size:12.5px;color:var(--mut)}
+.mj{width:8px;height:8px;border-radius:50%;background:#c8ec7a;box-shadow:0 0 0 2px #00463c;flex:none;margin-left:6px}
+.jlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.je{background:var(--card);border-radius:12px;padding:12px 14px}
+.jeh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.jeh b{font-size:15px}
+.jm{font-size:13px;color:var(--mut)}
+.jw{margin:6px 0 0;font-size:13.5px;color:light-dark(#b2361f,#ff8f7d);font-weight:600}
+.jtx{margin:6px 0 0;font-size:15px;line-height:1.45;white-space:pre-wrap}
+.jinsl{margin:0 0 10px;padding:12px 14px 12px 32px;border-radius:12px;background:light-dark(#eef7e3,#1a2a1f);font-size:15px;line-height:1.45}.jinsl li+li{margin-top:4px}
 .dsrch{position:relative;margin-top:12px}
 .dsrch svg{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--mut);pointer-events:none}
 .dsrch input{width:100%;box-sizing:border-box;padding-left:38px!important;min-height:48px;font-size:16px}
@@ -424,6 +445,12 @@ details.bc summary::-webkit-details-marker{display:none}
 .pat.warnp .pi{background:#ff6f59;color:#fff}
 .pat p{margin:0;font-size:15px;line-height:1.45}
 </style>
+ <section class="sec" aria-label="Journal" id="jsec">
+  <h2>Journal</h2>
+  <p class="sub">Your notes on how you felt and what led to boozy days. Only you can see these.</p>
+  <div id="jins"></div>
+  <div class="jlist" id="jlist"></div>
+ </section>
  <section class="sec" aria-label="Patterns">
   <h2>Patterns</h2>
   <p class="sub">What your log is showing so far. These update as you log more days.</p>
@@ -1191,7 +1218,30 @@ function renderPatterns(t){
  if(!out.length)out.push(["star",`<b>${logged} days logged.</b> Nothing stands out yet, which is a good sign.`]);
  $("pats").innerHTML=out.slice(0,4).map(x=>`<div class="pat${x[0]==="warn"?" warnp":""}"><span class="pi">${x[0]==="warn"?PIC.up:PIC[x[0]]}</span><p>${x[1]}</p></div>`).join("");
 }
-const cuExp=new Set();
+const cuExp=new Set(),jOpen=new Set();
+const MOODS=[["great","Great"],["good","Good"],["meh","Meh"],["rough","Rough"]];
+const WHYS=["Social","Celebrating","Game day","Date night","Work event","Holiday","Stress","Bored","Habit","Couldn't sleep"];
+const jn=()=>{if(!st.jn||typeof st.jn!=="object")st.jn={};return st.jn};
+const jOf=i=>jn()[i]||{};
+const jHas=i=>{const j=jOf(i);return !!(j.m||(j.t&&j.t.trim())||(j.w&&j.w.length))};
+function jUI(i,v){const j=jOf(i),slip=isSlip(v),op=jOpen.has(i)||(i===tIdx()&&jHas(i));
+ return `<details class="jr" data-j="${i}"${op?" open":""}><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Journal</span>${jHas(i)?`<em class="jdot">${j.m?esc((MOODS.find(m=>m[0]===j.m)||["",""])[1]):"Note"}</em>`:`<em class="jadd">How are you feeling?</em>`}</summary>
+ <p class="jq">How are you feeling?</p><div class="jchips">${MOODS.map(m=>`<button type="button" class="jc" data-jm="${m[0]}" data-ji="${i}" aria-pressed="${j.m===m[0]}">${m[1]}</button>`).join("")}</div>
+ ${slip?`<p class="jq">What led to it? <span>Pick any</span></p><div class="jchips">${WHYS.map(w=>`<button type="button" class="jc" data-jw="${esc(w)}" data-ji="${i}" aria-pressed="${!!(j.w&&j.w.includes(w))}">${esc(w)}</button>`).join("")}</div>`:""}
+ <textarea class="jt" data-jt="${i}" rows="3" maxlength="1500" placeholder="${slip?"What happened? How do you feel about it?":"Anything on your mind today?"}">${esc(j.t||"")}</textarea>
+ <p class="jp">Only you can see this. It stays on this device.</p></details>`}
+function renderJournal(t){const J=jn(),ks=Object.keys(J).map(Number).filter(i=>i<=t&&jHas(i)).sort((a,b)=>b-a);
+ const el=$("jlist"),ins=$("jins");
+ if(!ks.length){ins.innerHTML="";el.innerHTML=`<p class="sub" style="margin:0">Nothing yet. Open "Journal" on any day to jot down how you're feeling, or what led to a boozy day.</p>`;return}
+ const cnt={};ks.forEach(i=>{if(isSlip(st.log[i]))(J[i].w||[]).forEach(w=>cnt[w]=(cnt[w]||0)+1)});
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ const gd=(f)=>{const xs=ks.filter(f).filter(i=>J[i].m);return xs.length?{n:xs.length,g:xs.filter(i=>J[i].m==="great"||J[i].m==="good").length}:null};
+ const so=gd(i=>st.log[i]===0),bo=gd(i=>isSlip(st.log[i]));
+ const bits=[];
+ if(top.length)bits.push(`<li><b>What leads to boozy days:</b> ${top.map(x=>`${esc(x[0])} (${x[1]})`).join(", ")}</li>`);
+ if(so&&bo&&so.n>=2&&bo.n>=2)bits.push(`<li><b>How you feel:</b> Great or Good on ${Math.round(so.g/so.n*100)}% of sober days vs ${Math.round(bo.g/bo.n*100)}% of boozy days.</li>`);
+ ins.innerHTML=bits.length?`<ul class="jinsl">${bits.join("")}</ul>`:"";
+ el.innerHTML=ks.slice(0,30).map(i=>{const j=J[i],d=dOf(i),v=st.log[i];return `<div class="je"><div class="jeh"><b>${d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</b>${v===0?`<span class="mc s">Sober</span>`:isSlip(v)?`<span class="mc b">Boozed</span>`:""}${j.m?`<span class="jm">${esc((MOODS.find(m=>m[0]===j.m)||["",""])[1])}</span>`:""}</div>${j.w&&j.w.length?`<p class="jw">${j.w.map(esc).join(" · ")}</p>`:""}${j.t&&j.t.trim()?`<p class="jtx">${esc(j.t)}</p>`:""}</div>`}).join("")+(ks.length>30?`<p class="sub">Showing your 30 latest entries.</p>`:"")}
 function cuMsg(t){const g=[];for(let i=0;i<t;i++)if(!(i in st.log))g.push(i);const n=g.length;
  if(n===1)return g[0]===t-1?"Hey, how was yesterday? It's not logged yet.":`Hey, you missed ${dOf(g[0]).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"})}. How was it?`;
  if(n===2)return "Hey, you're a couple days behind. How were the last couple days?";
@@ -1219,7 +1269,7 @@ function render(){
   const logged=i<t&&(i in st.log),open=i<t&&!(i in st.log);
   if(open&&!cuShown){cuShown=1;html+=`<div class="cu" id="cu"><b>${cuMsg(t)}</b><span>Tap Sober or Boozed on each open day below.</span></div>`}
   const sd=d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
-  const mini=logged?(v===0?`<span class="mc s">Sober</span><span class="ms">${isDD(i)?usd(daySave(i))+" saved":"Not a usual drinking day"}</span>`:`<span class="mc b">Boozed</span><span class="ms">${h} drink${h===1?"":"s"}${hadCost(i)?" · "+usd(hadCost(i)):""}</span>`):"";
+  const mini=logged?(v===0?`<span class="mc s">Sober</span><span class="ms">${isDD(i)?usd(daySave(i))+" saved":"Not a usual drinking day"}</span>`:`<span class="mc b">Boozed</span><span class="ms">${h} drink${h===1?"":"s"}${hadCost(i)?" · "+usd(hadCost(i)):""}</span>`)+(jHas(i)?`<span class="mj" title="Has a journal entry" aria-label="Has a journal entry"></span>`:""):"";
   html+=logged?`<details class="day past logged" id="d${i}"${cuExp.has(i)?" open":""}><summary><span class="md">${sd}</span>${mini}<span class="mx" aria-hidden="true"></span></summary>`:`<div class="day${i===t?" today":""}${i<t?" past":""}${open?" open":""}${v===0&&(i in st.log)?" ls":isSlip(v)?" lb":""}" id="d${i}">`;
   html+=`
   <div class="dt"><b>${ds}</b><span>Day ${i+1}${i===t?" · today":""}</span></div>
@@ -1229,6 +1279,7 @@ function render(){
   <div class="feel"><b>You might be feeling</b>${esc(feel(i))}</div>
   ${(()=>{const ps=v===0&&(i in st.log),pb=isSlip(v);return `<p class="lq">${ps?"Logged: Sober. Nice work!":pb?"Logged: Boozed. Tap Sober to change it.":(i===t?"How did today go? Tap one.":"How did this day go? Tap one.")}</p><div class="btns${ps||pb?" picked":""}"><button class="s${ps?" on":""}" data-i="${i}" data-a="sober">${ps?"&#10003; ":""}Sober</button><button class="d${pb?" on":""}" data-i="${i}" data-a="slip">${pb?"&#10003; ":""}Boozed</button></div>`})()}
   ${slipUI}
+  ${past&&(i in st.log)?jUI(i,v):""}
   ${logged?"</details>":"</div>"}`;
  }
  $("tot").textContent=`${usd(run)} saved`;
@@ -1238,7 +1289,7 @@ function render(){
  $("tCal").textContent=Math.round(rCal).toLocaleString();
  $("tCalL").textContent=`calories saved (about ${(rCal/3500).toFixed(1)} lb)`;
  if(TRK())renderTrk(t);else{$("trk").hidden=true;$("tSkip").nextElementSibling.textContent="drinks skipped"}
- renderRec(N,t);renderBody(t,N,rCal,rSD,run);renderBadges(t,run);renderPatterns(t);
+ renderRec(N,t);renderBody(t,N,rCal,rSD,run);renderBadges(t,run);renderPatterns(t);renderJournal(t);
  $("dws").innerHTML=dw().map((x,k)=>`<button type="button" class="dwb" data-dw="${k}" aria-pressed="${!!x}" aria-label="${DWL[k]}">${DWN[k]}</button>`).join("");
  {const p=dw().map((x,k)=>x?DWL[k].slice(0,3):"").filter(Boolean);$("dwt").textContent=p.length?`Picked: ${p.join(", ")}`:"None picked yet, so every day counts as a drinking day."}
  {const on=PD(),ds=pdDays();$("pdOn").checked=on;$("pdOn").parentElement.hidden=!!st.wk;if(on&&!ds.includes(pdSel))pdSel=ds[ds.length-1];
@@ -1304,6 +1355,16 @@ $("list").addEventListener("change",e=>{
  v[ty.id]=(v[ty.id]||0)+1;save();render();
  if(!d){$("usual").open=true;const r=$("types").querySelector(`.trow[data-t="${ty.id}"] .tname`);if(r){r.scrollIntoView({block:"center"});r.focus();r.select()}}
 });
+$("list").addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("jr")){const i=+d.dataset.j;if(d.open)jOpen.add(i);else jOpen.delete(i)}},true);
+{let jT=null;
+$("list").addEventListener("input",e=>{const ta=e.target.closest("[data-jt]");if(!ta)return;const i=+ta.dataset.jt,J=jn();J[i]=Object.assign({},J[i],{t:ta.value.slice(0,1500)});if(!jHas(i))delete J[i];clearTimeout(jT);jT=setTimeout(()=>{save();renderJournal(tIdx())},600)});
+$("list").addEventListener("focusout",e=>{if(e.target.closest&&e.target.closest("[data-jt]")){clearTimeout(jT);save();renderJournal(tIdx())}});
+$("list").addEventListener("click",e=>{const b=e.target.closest(".jc");if(!b)return;e.stopPropagation();const i=+b.dataset.ji,J=jn(),j=Object.assign({},J[i]);
+ if(b.dataset.jm){j.m=j.m===b.dataset.jm?undefined:b.dataset.jm;b.parentElement.querySelectorAll("[data-jm]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.jm===j.m)))}
+ else{const w=b.dataset.jw,a=(j.w||[]).slice(),k=a.indexOf(w);if(k>=0)a.splice(k,1);else a.push(w);j.w=a;b.setAttribute("aria-pressed",String(k<0))}
+ J[i]=j;if(!jHas(i))delete J[i];save();renderJournal(tIdx());
+ const sm=b.closest(".jr").querySelector("summary em");if(sm){sm.className=jHas(i)?"jdot":"jadd";sm.textContent=jHas(i)?(j.m?(MOODS.find(m=>m[0]===j.m)||["",""])[1]:"Note"):"How are you feeling?"}},true);
+}
 $("list").addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("logged"))return;const i=+d.id.slice(1);if(d.open)cuExp.add(i);else cuExp.delete(i)},true);
 $("list").addEventListener("click",e=>{
  const b=e.target.closest("button[data-i]");if(!b)return;
