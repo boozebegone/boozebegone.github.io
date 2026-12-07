@@ -298,6 +298,9 @@ header .big{margin:10px 0 14px}
  <details class="usual" id="usual"><summary><span class="sl"><span class="st1">Your setup</span><span class="sdesc">Your start date, how much you usually drink, and your info. Tap to change.</span><span class="ssum" id="setsum"></span></span><span class="sbtn"><span class="sbo">Edit</span><span class="sbc">Done</span> <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
   <h3 class="sh">Start date</h3>
   <label class="dl1">Day 1 <input type="date" id="start"></label>
+  <h3 class="sh">Your goal</h3>
+  <div class="seg" id="goalseg" role="group" aria-label="Your goal"><button type="button" data-goal="cut">Cut back</button><button type="button" data-goal="quit">Quit</button></div>
+  <p class="hint" id="goalhint" style="margin-top:-4px"></p>
   <h3 class="sh">How did you usually drink?</h3>
   <div class="seg" id="wkseg" role="group" aria-label="How to count"><button type="button" data-wk="0">Set days</button><button type="button" data-wk="1">Weekly avg</button><button type="button" data-wk="2">Just track it</button></div>
   <div id="dwbox"><p class="hint" style="margin-bottom:8px">Tap each day you usually drank. Green means picked; tap again to unpick.</p>
@@ -991,8 +994,32 @@ const FB_REAL=[
 "You don't have to be perfect. You're doing a lot better than you were, and one night doesn't change that.",
 "Being honest about tonight is the hard part, and you just did it.",
 "Out with people you like? That's the good kind of drinking. Have fun and get home safe.",
-"Stressful week? Totally understandable. Just make sure tonight is a choice, not the new routine."
+"Stressful week? Totally understandable. Just make sure tonight is a choice, not the new routine.",
+"Drinking in moderation is okay. That's the whole goal here, not perfection.",
+"This is all part of the process. Cutting back is a trend over weeks, not a perfect record.",
+"A drink on a night that matters is moderation working, not failing.",
+"You're not starting over. Cutting back means some nights include a drink, and tonight was one."
 ];
+const FB_QUIT=[
+"One night doesn't erase your progress. Your sober days still count, every one of them.",
+"This is part of the process. Almost everyone who quits has nights like this along the way.",
+"No guilt. Log it honestly, get some water and sleep, and tomorrow is day one of the next streak.",
+"A slip isn't a fall. What matters most is what you do tomorrow.",
+"Being honest about tonight is the hard part, and you just did it.",
+"Think about what led to tonight. Knowing the trigger makes the next one easier to skip.",
+"Your body held on to most of what it gained. One night doesn't undo weeks of work.",
+"Tough night? It happens. Reach out to someone you trust tomorrow if it would help.",
+"You're still a lot further along than when you started. Tomorrow, pick it right back up.",
+"Quitting isn't a straight line. Keep going."
+];
+const FB_QEARN=[
+"{n} sober days before tonight. That doesn't disappear. Start the next streak tomorrow.",
+"You had {n} sober days in a row. You've already proven you can do it, so do it again starting tomorrow.",
+"{n} days is real progress, and one night doesn't erase it. Tomorrow is day one of the next streak.",
+"After {n} sober days, your body bounces back fast. Give it a sober day tomorrow."
+];
+const QSKIP=/enjoy|celebrat|allowed|fits it|good kind|good time|fun nights|part of life|happy hour|fun, not fuzzy|happy, not habit|keep it happy|decide your number|set a limit|pace yourself/i;
+const goal=()=>st.goal==="quit"?"quit":"cut";
 const FB_EARN=[
 "{n} sober days before tonight. You've earned a night off. Enjoy it, then pick it right back up tomorrow.",
 "After {n} sober days, one night out doesn't undo anything. Celebrate it, just don't make it a two-day celebration.",
@@ -1009,7 +1036,7 @@ const FB_REP=[
 ];
 function feel(i){const v=st.log[i];
  const bz=k=>isSlip(st.log[k])&&had(k)>0,nth=(n,f)=>{let c=0;for(let k=0;k<=n;k++)if(f(k))c++;return c-1};
- if(bz(i)){const n=nth(i,bz);if(i>0&&bz(i-1))return FB_REP[n%FB_REP.length];let s=0;for(let k=i-1;k>=0&&st.log[k]===0;k--)s++;if(s>=7)return FB_EARN[n%FB_EARN.length].replace(/\{n\}/g,s);const A=FB_REAL.concat(FEEL_BOOZY);return A[n%A.length]}
+ if(bz(i)){const n=nth(i,bz);if(i>0&&bz(i-1))return FB_REP[n%FB_REP.length];let s=0;for(let k=i-1;k>=0&&st.log[k]===0;k--)s++;const Q=goal()==="quit",E=Q?FB_QEARN:FB_EARN;if(s>=7)return E[n%E.length].replace(/\{n\}/g,s);const A=Q?FB_QUIT.concat(FEEL_BOOZY.filter(t=>!QSKIP.test(t))):FB_REAL.concat(FEEL_BOOZY);return A[n%A.length]}
 const af=k=>k>0&&bz(k-1)&&!bz(k);if(af(i))return FEEL_AFTER[nth(i,af)%FEEL_AFTER.length];
  const d=i+1;
  if(d<=5&&baseSD()>=4)return FEEL_HEAVY[d-1];
@@ -1352,7 +1379,9 @@ $("start").value=st.start;
 $("start").addEventListener("change",e=>{if(e.target.value){st.start=e.target.value;save();render()}});
 $("types").addEventListener("input",e=>{const r=e.target.closest(".trow"),f=e.target.dataset.f;if(!r||!f)return;const ty=tById(r.dataset.t);if(!ty)return;if(f==="n"){ty.n=e.target.value.slice(0,40);const o=r.querySelector('.tsel option[value="__own"]');if(o)o.textContent=ty.n?ty.n+" (your own)":"Type your own…"}else{const x=parseFloat(e.target.value),y=x>=0?x:0;if(f==="q"&&PD()){if(!Array.isArray(ty.qd))ty.qd=Array(7).fill(+ty.q||0);ty.qd[pdSel]=y}else ty[f]=y}save();render()});
 $("saveSet").addEventListener("click",()=>{save();$("usual").open=false;$("usual").scrollIntoView({block:"nearest",behavior:RM?"auto":"smooth"});burst($("usual").querySelector(".sbtn"),"Saved")});
-$("wkseg").addEventListener("click",e=>{const b=e.target.closest("[data-wk]");if(!b)return;const w=+b.dataset.wk,cur=st.wk||0;if(w===cur)return;const ty=st.types;if(w<2&&cur<2)ty.forEach(t=>{const q=+t.q||0;if(!q)return;t.q=w?Math.round(q*(st.dw&&st.dw.some(Boolean)?st.dw.filter(Boolean).length:7)):Math.max(1,Math.round(q/7))});st.wk=w;save();renderTypes();render()});
+const goalUI=()=>{const g=goal();document.querySelectorAll("#goalseg [data-goal]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.goal===g)));$("goalhint").textContent=g==="quit"?"Boozy-day messages help you get back on track, with no guilt and no \"you earned it.\"":"Boozy-day messages treat a drink now and then as okay. Moderation is the goal."};goalUI();
+ $("goalseg").addEventListener("click",e=>{const b=e.target.closest("[data-goal]");if(!b||b.dataset.goal===goal())return;st.goal=b.dataset.goal;save();goalUI();render()});
+ $("wkseg").addEventListener("click",e=>{const b=e.target.closest("[data-wk]");if(!b)return;const w=+b.dataset.wk,cur=st.wk||0;if(w===cur)return;const ty=st.types;if(w<2&&cur<2)ty.forEach(t=>{const q=+t.q||0;if(!q)return;t.q=w?Math.round(q*(st.dw&&st.dw.some(Boolean)?st.dw.filter(Boolean).length:7)):Math.max(1,Math.round(q/7))});st.wk=w;save();renderTypes();render()});
 $("lim").addEventListener("input",e=>{st.lim=Math.max(0,parseInt(e.target.value)||0);save();render()});
 $("pdOn").addEventListener("change",e=>{if(e.target.checked){st.pd=1;const ds=pdDays();pdSel=ds.includes(6)?6:ds[ds.length-1]}else{const ds=pdDays();st.types.forEach(t=>{if(Array.isArray(t.qd)&&ds.length){t.q=Math.round(ds.reduce((a,k)=>a+(+t.qd[k]||0),0)/ds.length*2)/2}});st.pd=0}save();renderTypes();render()});
 $("pdtabs").addEventListener("click",e=>{const b=e.target.closest("[data-pd]");if(!b)return;pdSel=+b.dataset.pd;renderTypes();render()});
