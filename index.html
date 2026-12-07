@@ -172,7 +172,7 @@ header .big{margin:10px 0 14px}
  <div class="gapbar" id="gapbar" hidden><span id="gapTxt"></span><button id="allSober">Mark them Sober</button></div>
 </div></div></header>
 <main class="wrap">
-<section class="rec trkc" id="trk" hidden></section>
+<section class="rec trkc" id="trk" data-tab="today" hidden></section>
 <style>
 .rec{border:1px solid var(--line);border-radius:14px;padding:18px;margin:20px 0}
 .rec h2{font:700 20px/1.2 "Inter Tight",sans-serif;margin:0}
@@ -213,6 +213,24 @@ header .big{margin:10px 0 14px}
 .dwb{width:44px;height:44px;padding:0;border-radius:50%;font:700 14px Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--mut)}
 .dwb[aria-pressed=true]{background:#000000;border-color:#000000;color:#fff;box-shadow:0 0 0 3px light-dark(#c8ec7a,#2f5a3a)}
 .dwt{margin:8px 0 0;font-weight:600}
+body:not([data-tab=today]) [data-tab=today],body:not([data-tab=progress]) [data-tab=progress],body:not([data-tab=history]) [data-tab=history],body:not([data-tab=setup]) [data-tab=setup]{display:none!important}
+body:not([data-tab=today]):not([data-tab=history]) #list{display:none}
+body[data-tab=today] #list .day.logged{display:none}
+body[data-tab=today] #pastw{display:none}
+body[data-tab=history] #list>:not(#pastw){display:none}
+body[data-tab=history] #pastw>summary{display:none}
+body:not([data-tab=today]) .tally,body:not([data-tab=today]) .gapbar{display:none!important}
+body[data-tab=setup] #usual>summary{pointer-events:none}
+.histh{font:700 22px/1.2 "Inter Tight",sans-serif;margin:24px 0 10px}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:space-around;background:light-dark(rgba(255,255,255,.96),rgba(18,24,22,.96));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;border:0;background:transparent;color:var(--mut);font:600 11.5px Inter,sans-serif;cursor:pointer;border-radius:12px}
+.tabbar svg{width:24px;height:24px}
+.tabbar button[aria-current=page]{color:light-dark(#00463c,#c8ec7a)}
+.tabbar button[aria-current=page] svg{background:light-dark(#eef7e3,#1a2a1f);border-radius:10px;padding:3px 12px;box-sizing:content-box;margin:-3px 0}
+.pp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pp.full{display:block}
+.more{border:0;background:none;padding:0;margin:-4px 0 6px;color:light-dark(#00463c,#c8ec7a);font:600 14px Inter,sans-serif;cursor:pointer}
 .jr{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 .jr>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-weight:600;font-size:15px;min-height:36px}
 .jr>summary::-webkit-details-marker{display:none}
@@ -295,7 +313,7 @@ header .big{margin:10px 0 14px}
 .spick{margin-top:12px;font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
 .slipbox .tot{margin:10px 0 0;font-size:15px;color:var(--mut)}
 </style>
- <details class="usual" id="usual"><summary><span class="sl"><span class="st1">Your setup</span><span class="sdesc">Your start date, how much you usually drink, and your info. Tap to change.</span><span class="ssum" id="setsum"></span></span><span class="sbtn"><span class="sbo">Edit</span><span class="sbc">Done</span> <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
+ <details class="usual" id="usual" data-tab="setup"><summary><span class="sl"><span class="st1">Your setup</span><span class="sdesc">Your start date, how much you usually drink, and your info. Tap to change.</span><span class="ssum" id="setsum"></span></span><span class="sbtn"><span class="sbo">Edit</span><span class="sbc">Done</span> <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
   <h3 class="sh">Start date</h3>
   <label class="dl1">Day 1 <input type="date" id="start"></label>
   <h3 class="sh">Your goal</h3>
@@ -430,7 +448,7 @@ details.bc summary::-webkit-details-marker{display:none}
 .proj{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:6px}
 .proj div b{font-size:clamp(20px,5vw,26px)}
 </style>
- <section class="sec" aria-label="Streaks and badges">
+ <section class="sec" aria-label="Streaks and badges" data-tab="progress">
   <h2>Streaks &amp; badges</h2>
   <p class="sub">A boozy day ends a streak, but sober days and badges always count.</p>
   <div class="stk"><div class="sk"><b id="sCur">0</b><span>current streak</span></div><div class="sk"><b id="sBest">0</b><span>best streak</span></div><div class="sk"><b id="sTot">0</b><span>sober days</span></div></div>
@@ -448,18 +466,18 @@ details.bc summary::-webkit-details-marker{display:none}
 .pat.warnp .pi{background:#ff6f59;color:#fff}
 .pat p{margin:0;font-size:15px;line-height:1.45}
 </style>
- <section class="sec" aria-label="Journal" id="jsec">
+ <section class="sec" aria-label="Journal" id="jsec" data-tab="history">
   <h2>Journal</h2>
   <p class="sub">Your notes on how you felt and what led to boozy days. Only you can see these.</p>
   <div id="jins"></div>
   <div class="jlist" id="jlist"></div>
  </section>
- <section class="sec" aria-label="Patterns">
+ <section class="sec" aria-label="Patterns" data-tab="progress">
   <h2>Patterns</h2>
   <p class="sub">What your log is showing so far. These update as you log more days.</p>
   <div class="pats" id="pats"></div>
  </section>
- <section class="rec2" aria-label="Body recovery">
+ <section class="rec2" aria-label="Body recovery" data-tab="progress">
   <div class="rhead"><h2>Body recovery</h2><div class="rbig" id="rNow"></div></div>
   <p class="rsub" id="rSub"></p>
   <details class="rwhy"><summary>What does this % mean?</summary>
@@ -477,18 +495,18 @@ details.bc summary::-webkit-details-marker{display:none}
   <div class="chips" id="rChips"></div>
   <p class="fine">Estimate from typical recovery timelines for daily drinkers, not a medical measurement. Blood work from your doctor is the real scorecard.</p>
  </section>
- <section class="sec" aria-label="By the numbers">
+ <section class="sec" aria-label="By the numbers" data-tab="progress">
   <h2>By the numbers</h2>
   <p class="sub">What staying sober has spared your body so far.</p>
   <div class="bng" id="bnums"></div>
   <div class="next" id="nextUp"></div>
  </section>
- <section class="sec" aria-label="Inside your body">
+ <section class="sec" aria-label="Inside your body" data-tab="progress">
   <h2>Inside your body</h2>
   <p class="sub" id="ibSub">Tap a card to see what's happening now, what you might notice, and what comes next.</p>
   <div class="cards" id="bcards"></div>
  </section>
- <section class="sec" aria-label="What blood work would show">
+ <section class="sec" aria-label="What blood work would show" data-tab="progress">
   <h2>What your blood work would show</h2>
   <p class="sub">The lab numbers that usually move after you stop drinking. Bring this list to your doctor.</p>
   <div class="labs" id="labs"></div>
@@ -562,9 +580,16 @@ details.imp li{margin:6px 0}
 @media (prefers-reduced-motion:reduce){.fx-p,.fx-f{display:none}}
 @media (prefers-reduced-motion:reduce){.cf{display:none}.day.party{animation:none}}
 </style>
+ <h2 class="histh" data-tab="history">Every day so far</h2>
  <div id="list"></div>
- <p class="foot">General timeline from medical and recovery sources; everyone heals at a different pace. A new day appears each day. Your log is saved in this browser on this device only. <button class="howlink" id="howBtn" type="button">How it works</button></p>
+ <p class="foot" data-tab="progress">General timeline from medical and recovery sources; everyone heals at a different pace. A new day appears each day. Your log is saved in this browser on this device only. <button class="howlink" id="howBtn" type="button">How it works</button></p>
 </main>
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+ <button type="button" data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="1.8" fill="currentColor"/></svg><span>Today</span></button>
+ <button type="button" data-go="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Progress</span></button>
+ <button type="button" data-go="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Journal</span></button>
+ <button type="button" data-go="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Setup</span></button>
+</nav>
 <script>
 {
 const P=[
@@ -1349,8 +1374,8 @@ function render(){
   html+=`
   <div class="dt"><b>${ds}</b><span>Day ${i+1}${i===t?" · today":""}</span></div>
   ${money}
-  <p>${para(i)}</p>
-  ${past?`<details class="imp"${i===t?" open":""}><summary>What's improving in your body</summary><ul>${SYS.map((x,k)=>`<li><b>${x[0]} (${Math.round(SD[i].s[k])}%):</b> ${stage(k,i+1)}</li>`).join("")}</ul></details>`:""}
+  <p class="pp">${para(i)}</p><button type="button" class="more">Read more</button>
+  ${past?`<details class="imp"><summary>What's improving in your body</summary><ul>${SYS.map((x,k)=>`<li><b>${x[0]} (${Math.round(SD[i].s[k])}%):</b> ${stage(k,i+1)}</li>`).join("")}</ul></details>`:""}
   <div class="feel"><b>You might be feeling</b>${esc(feel(i))}</div>
   ${(()=>{const ps=v===0&&(i in st.log),pb=isSlip(v);return `<p class="lq">${ps?"Logged: Sober. Nice work!":pb?"Logged: Boozed. Tap Sober to change it.":(i===t?"How did today go? Tap one.":"How did this day go? Tap one.")}</p><div class="btns${ps||pb?" picked":""}"><button class="s${ps?" on":""}" data-i="${i}" data-a="sober">${ps?"&#10003; ":""}Sober</button><button class="d${pb?" on":""}" data-i="${i}" data-a="slip">${pb?"&#10003; ":""}Boozed</button></div>`})()}
   ${slipUI}
@@ -1378,7 +1403,7 @@ function render(){
 $("start").value=st.start;
 $("start").addEventListener("change",e=>{if(e.target.value){st.start=e.target.value;save();render()}});
 $("types").addEventListener("input",e=>{const r=e.target.closest(".trow"),f=e.target.dataset.f;if(!r||!f)return;const ty=tById(r.dataset.t);if(!ty)return;if(f==="n"){ty.n=e.target.value.slice(0,40);const o=r.querySelector('.tsel option[value="__own"]');if(o)o.textContent=ty.n?ty.n+" (your own)":"Type your own…"}else{const x=parseFloat(e.target.value),y=x>=0?x:0;if(f==="q"&&PD()){if(!Array.isArray(ty.qd))ty.qd=Array(7).fill(+ty.q||0);ty.qd[pdSel]=y}else ty[f]=y}save();render()});
-$("saveSet").addEventListener("click",()=>{save();$("usual").open=false;$("usual").scrollIntoView({block:"nearest",behavior:RM?"auto":"smooth"});burst($("usual").querySelector(".sbtn"),"Saved")});
+$("saveSet").addEventListener("click",()=>{save();goTab("today");burst($("tabbar").querySelector('[data-go="today"]'),"Saved")});
 const goalUI=()=>{const g=goal();document.querySelectorAll("#goalseg [data-goal]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.goal===g)));$("goalhint").textContent=g==="quit"?"Boozy-day messages help you get back on track, with no guilt and no \"you earned it.\"":"Boozy-day messages treat a drink now and then as okay. Moderation is the goal."};goalUI();
  $("goalseg").addEventListener("click",e=>{const b=e.target.closest("[data-goal]");if(!b||b.dataset.goal===goal())return;st.goal=b.dataset.goal;save();goalUI();render()});
  $("wkseg").addEventListener("click",e=>{const b=e.target.closest("[data-wk]");if(!b)return;const w=+b.dataset.wk,cur=st.wk||0;if(w===cur)return;const ty=st.types;if(w<2&&cur<2)ty.forEach(t=>{const q=+t.q||0;if(!q)return;t.q=w?Math.round(q*(st.dw&&st.dw.some(Boolean)?st.dw.filter(Boolean).length:7)):Math.max(1,Math.round(q/7))});st.wk=w;save();renderTypes();render()});
@@ -1457,6 +1482,13 @@ $("list").addEventListener("click",e=>{
 $("list").addEventListener("toggle",e=>{if(e.target.id==="pastw")pastOpen=e.target.open},true);
 renderTypes();
 $("usual").open=base().q===0;
+function goTab(n,top){if(!["today","progress","history","setup"].includes(n))n="today";document.body.dataset.tab=n;try{localStorage.setItem("bbg_tab",n)}catch(e){}
+ document.querySelectorAll("#tabbar [data-go]").forEach(b=>{if(b.dataset.go===n)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ if(n==="setup"&&!$("usual").open)$("usual").open=true;if(n==="history"){const pw=$("pastw");if(pw&&!pw.open)pw.open=true}if(top!==false)window.scrollTo(0,0)}
+$("tabbar").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)goTab(b.dataset.go)});
+$("usual").addEventListener("toggle",()=>{if($("usual").open&&document.body.dataset.tab!=="setup")goTab("setup",false)});
+$("list").addEventListener("click",e=>{const m=e.target.closest(".more");if(!m)return;const p=m.previousElementSibling;const f=p.classList.toggle("full");m.textContent=f?"Show less":"Read more"},true);
+{let t0="today";try{t0=localStorage.getItem("bbg_tab")||"today"}catch(e){}if(base().q===0&&!TRK())t0="setup";goTab(t0,false)}
 render();
 try{history.scrollRestoration="manual"}catch(e){}window.scrollTo(0,0);
 ["tot","tSkip","tCal"].forEach(id=>countUp($(id)));
