@@ -644,6 +644,21 @@ function setback(i,n){
  return `<b>What ${d} set back:</b> your tolerance is low now, so ${d} will hit hard. Tonight's deep sleep takes the hit and your liver spends ${h} clearing it.${heavy} One slip doesn't undo months of healing; the bigger risk is that it makes the next drink easier, so get right back on track tomorrow.`;
 }
 const $=id=>document.getElementById(id);
+if(!document.getElementById("pastwcss")){const s0=document.createElement("style");s0.id="pastwcss";s0.textContent="details.pastw{border:1.5px solid var(--line);border-radius:14px;margin:0 0 12px;background:var(--card)}details.pastw>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:56px}details.pastw>summary::-webkit-details-marker{display:none}.pwt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.pwt b{font:700 17px/1.2 'Inter Tight',sans-serif}.pwt span{font-size:13px;color:var(--mut)}.pwb{flex:none;display:inline-flex;align-items:center;gap:6px;font:700 14px Inter,sans-serif;background:#00463c;color:#fff;padding:0 14px;min-height:40px;border-radius:99px}.pwb i{width:8px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg);margin-top:-4px;transition:transform .2s}details.pastw[open]>summary .pwb i{transform:rotate(225deg);margin-top:4px}details.pastw .pwo,details.pastw[open] .pwc{display:none}details.pastw[open] .pwo{display:inline}details.pastw[open]>summary{border-bottom:1px solid var(--line)}.pwin{padding:10px 10px 2px}";document.head.appendChild(s0)}
+{const bc=$("bcards"),sec=bc&&bc.closest("section"),rec=document.querySelector(".rec2");
+ if(bc&&sec&&rec&&!$("ibw")){const w=document.createElement("details");w.className="ibw";w.id="ibw";
+  w.innerHTML='<summary><span class="ibwt">Inside your body<small>All 10 parts, what is healing now and what comes next</small></span><span class="ibwb">Show</span></summary>';
+  const sub=$("ibSub");if(sub)w.appendChild(sub);w.appendChild(bc);
+  rec.insertBefore(w,rec.querySelector(".fine"));sec.remove();
+  const s1=document.createElement("style");s1.textContent=".rec2 .ibw{margin-top:14px;border-top:1px solid rgba(255,255,255,.15);padding-top:6px}.rec2 .ibw>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}.rec2 .ibw>summary::-webkit-details-marker{display:none}.ibwt{display:flex;flex-direction:column;gap:2px;font:700 17px/1.2 'Inter Tight',sans-serif;color:#fff}.ibwt small{font:400 13px/1.3 Inter,sans-serif;color:#cfe3d9}.ibwb{flex:none;background:#c8ec7a;color:#00382f;border-radius:99px;padding:8px 16px;font:700 14px Inter,sans-serif}.rec2 .ibw .sub{color:#cfe3d9;font-size:14px;margin:4px 0 0}.rec2 details.bc{color:var(--ink)}";document.head.appendChild(s1);
+  w.addEventListener("toggle",()=>{w.querySelector(".ibwb").textContent=w.open?"Hide":"Show"})}}
+{const rc=$("rChips");if(rc&&!$("riskBox")){const r0=document.createElement("div");r0.id="riskBox";r0.className="riskb";rc.after(r0);const s2=document.createElement("style");s2.textContent=".riskb{margin-top:14px;border-top:1px solid rgba(255,255,255,.15);padding-top:12px}.riskb h3{font:700 17px/1.2 'Inter Tight',sans-serif;margin:0 0 4px;color:#fff}.riskb .rks{font-size:13px;color:#cfe3d9;margin:0 0 6px}.rkr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08)}.rkr b{font-size:15px;color:#fff}.rkr em{font:700 20px/1 'Inter Tight',sans-serif;font-style:normal;color:#c8ec7a;white-space:nowrap;align-self:center}.rkr span{grid-column:1/-1;font-size:13px;color:#cfe3d9;line-height:1.4}.riskb details{font-size:13px;color:#cfe3d9;margin-top:8px;line-height:1.5}.riskb summary{cursor:pointer;color:#c8ec7a;font-weight:600;min-height:32px;display:inline-flex;align-items:center}.riskb details p{margin:4px 0}";document.head.appendChild(s2)}}
+{const lb=$("labs"),sc=lb&&lb.closest("section");if(sc&&!$("labw")){const d=document.createElement("details");d.id="labw";d.className="labw";d.innerHTML='<summary><span class="lwt"></span><span class="lwb">Show</span></summary>';const tt=d.querySelector(".lwt"),h=sc.querySelector("h2"),p=sc.querySelector(".sub");if(h)tt.appendChild(h);if(p)tt.appendChild(p);d.appendChild(lb);sc.appendChild(d);
+ const s3=document.createElement("style");s3.textContent=".labw>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}.labw>summary::-webkit-details-marker{display:none}.lwt{display:flex;flex-direction:column;min-width:0}.lwb{flex:none;background:#00463c;color:#fff;border-radius:99px;padding:8px 16px;font:700 14px Inter,sans-serif}";document.head.appendChild(s3);
+ d.addEventListener("toggle",()=>{d.querySelector(".lwb").textContent=d.open?"Hide":"Show"})}}
+{const rc=$("rChips");if(rc&&!$("rBars2")){const bx=document.createElement("div");bx.id="rBars2";bx.className="rbars";rc.after(bx);
+ const s4=document.createElement("style");s4.textContent=".rbars{margin-top:14px;border-top:1px solid rgba(255,255,255,.15);padding-top:10px}.rbh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:10px}.rbh b{color:#fff;font-size:15px}.rbh span{display:flex;align-items:center;gap:6px;color:#cfe3d9;font-size:11px}.rbh i{display:inline-block;width:2px;height:12px;background:#fff}.rbars .rbr{display:grid;grid-template-columns:104px minmax(0,1fr) 74px;align-items:center;gap:8px;width:100%;background:none;border:0;padding:5px 0;min-height:32px;color:#e9f1ec;font:13px/1.2 Inter,sans-serif;text-align:left;cursor:pointer;border-radius:8px}.rbt{position:relative;height:12px;border-radius:99px;background:rgba(255,255,255,.12)}.rbt i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}.rbt u{position:absolute;top:-3px;width:2px;height:18px;background:#fff;text-decoration:none}.rbv{text-align:right;white-space:nowrap}.rbv b{color:#fff;font-size:14px;font-weight:600}.rbv em{font-style:normal;color:#c8ec7a;font-size:11px}.rbv em.dn{color:#ff8f7d}.rbars .rbn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rbars .rbf{font-size:12px;color:#a9c8bb;margin:6px 0 0}";document.head.appendChild(s4);
+ bx.addEventListener("click",e=>{const b=e.target.closest("[data-bk]");if(!b)return;const w=$("ibw");if(w)w.open=true;const c=$("bcards")&&$("bcards").children[+b.dataset.bk];if(c){c.open=true;c.scrollIntoView({block:"center",behavior:"smooth"})}})}}
 const K="boozebegone_v2",K1="boozebegone_v1";
 const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -966,9 +981,35 @@ const FEEL_AFTER=[
 "By tonight you'll feel close to normal. By tomorrow, better than normal.",
 "Back to happy, not habit-y. Nice work."
 ];
+const FB_REAL=[
+"I get it. Sometimes you just need a drink. Log it, enjoy it, and let tomorrow be a sober one.",
+"Big game, big night? Totally fair. That's exactly what the occasional drink is for.",
+"Some days are long and a drink just sounds right. No guilt. Keep it to tonight.",
+"Weddings, birthdays, a big win. Life has moments that come with a drink, and this was one of them.",
+"Rough day? A drink makes sense. A glass of water between rounds makes tomorrow a lot easier.",
+"A round of golf, a ballgame, a cookout. Some days just come with a cold one. Enjoy it.",
+"You don't have to be perfect. You're doing a lot better than you were, and one night doesn't change that.",
+"Being honest about tonight is the hard part, and you just did it.",
+"Out with people you like? That's the good kind of drinking. Have fun and get home safe.",
+"Stressful week? Totally understandable. Just make sure tonight is a choice, not the new routine."
+];
+const FB_EARN=[
+"{n} sober days before tonight. You've earned a night off. Enjoy it, then pick it right back up tomorrow.",
+"After {n} sober days, one night out doesn't undo anything. Celebrate it, just don't make it a two-day celebration.",
+"{n} days strong. A few drinks with friends after that is life, not a setback.",
+"You put in {n} good days. Tonight's a reward, not a relapse. Tomorrow starts the next streak.",
+"{n} straight sober days is a real accomplishment. You've done well enough to celebrate, so celebrate."
+];
+const FB_REP=[
+"Two in a row. No lecture, but this is where old habits sneak back in. Make tomorrow a sober one.",
+"Back-to-back nights happen, especially around a big weekend. Tomorrow's the reset.",
+"A couple nights in a row? It happens. Your body bounces back fast if you give it a few sober days now.",
+"Real talk: one night is a choice, but several in a row starts to look like the old routine. Take a break tomorrow.",
+"No guilt, just honesty: the streak matters more than any single night. Get the next one started tomorrow."
+];
 function feel(i){const v=st.log[i];
  const bz=k=>isSlip(st.log[k])&&had(k)>0,nth=(n,f)=>{let c=0;for(let k=0;k<=n;k++)if(f(k))c++;return c-1};
- if(bz(i))return FEEL_BOOZY[nth(i,bz)%FEEL_BOOZY.length];
+ if(bz(i)){const n=nth(i,bz);if(i>0&&bz(i-1))return FB_REP[n%FB_REP.length];let s=0;for(let k=i-1;k>=0&&st.log[k]===0;k--)s++;if(s>=7)return FB_EARN[n%FB_EARN.length].replace(/\{n\}/g,s);const A=FB_REAL.concat(FEEL_BOOZY);return A[n%A.length]}
 const af=k=>k>0&&bz(k-1)&&!bz(k);if(af(i))return FEEL_AFTER[nth(i,af)%FEEL_AFTER.length];
  const d=i+1;
  if(d<=5&&baseSD()>=4)return FEEL_HEAVY[d-1];
@@ -1162,6 +1203,13 @@ function renderRec(N,t){
  const slips=Object.entries(st.log).filter(([k,v])=>isSlip(v)&&+k<=t&&had(+k)>0).length;
  $("rSub").textContent=cur?`Day ${t+1}: about ${Math.round(cur.a)}% of the way back overall`+(slips?` · ${slips} boozy day${slips===1?"":"s"} logged`:" · no boozy days"):"Starts on Day 1";
  if(cur){const best=SYS.map((x,k)=>[x[0],cur.s[k]]).sort((a,b)=>b[1]-a[1])[0];$("rChips").innerHTML=`<span class="chip">Furthest along: <b>${best[0]} ${Math.round(best[1])}%</b></span><span class="chip">30 days from now: <b>${Math.round(end.a)}%</b> if you stay sober</span>`}else $("rChips").innerHTML="";
+ {const rb=$("riskBox");if(rb){const avg=baseSD()*nDW()/7,full=avg>=6?5.5:avg>=4?3+(avg-4)*1.25:avg>=3?1.2+(avg-3)*1.8:avg>2?1.2*(avg-2):0;
+  const s0=100*(1-Math.max(.25,nDW()/7)),hk=SYS.findIndex(x=>x[0].startsWith("Heart")),p=cur&&hk>=0?Math.max(0,Math.min(1,(cur.s[hk]-s0)/((100-s0)||1))):0,D=full*p,rr=f=>(Math.round((1-Math.pow(f,D/10))*1000)/10).toFixed(1);
+  const src=`<details><summary>Where these numbers come from</summary><p><b>Blood pressure:</b> a 2017 review of 36 trials (Lancet Public Health) found people who drank 6 or more drinks a day and cut way back lowered their top blood pressure number by about 5.5 points; people who drank less saw smaller drops.</p><p><b>Risk cuts:</b> a 2016 review of 123 trials (The Lancet) found every 10-point drop in that number lowers the risk of heart disease (including heart attacks) by about 17%, stroke by 27% and heart failure by 28%.</p><p><b>Stroke long term:</b> drinking more than about 5 drinks a day is linked to roughly 64% higher stroke risk than not drinking (JAMA, 2003). That extra risk keeps falling the longer you stay off.</p><p>Your numbers scale these research averages by how far your heart and blood pressure have recovered. They're an encouraging estimate, not your personal medical risk. A real blood pressure reading and your doctor are the true check.</p></details>`;
+  if(!cur||full<=0){rb.innerHTML=`<h3>Your risk, coming down</h3><p class="rks">${!cur?"Starts on Day 1.":"These estimates are for people who drank more than 2 drinks a day. Add your usual drinks in Your setup to see them."}</p>`}
+  else rb.innerHTML=`<h3>Your risk, coming down</h3><p class="rks">Estimated so far, based on how much you used to drink and how far your heart has recovered.</p>`+[["Blood pressure",`−${D.toFixed(1)} pts`,`Estimated drop in your top (systolic) number, out of about ${full.toFixed(1)} for someone who drank like you did.`],["Heart disease, including heart attack",`${rr(.83)}% lower`,`From the lower blood pressure alone.`],["Stroke",`${rr(.73)}% lower`,`From the lower blood pressure. Heavy drinking's extra stroke risk keeps dropping over the years you stay off.`],["Heart failure",`${rr(.72)}% lower`,`From the lower blood pressure.`]].map(x=>`<div class="rkr"><b>${x[0]}</b><em>${x[1]}</em><span>${x[2]}</span></div>`).join("")+src}}
+ {const bx=$("rBars2");if(bx){if(!cur)bx.innerHTML="";else{const sn=n=>n.replace("Heart & blood pressure","Heart & BP").replace("Weight & blood sugar","Weight & sugar").replace("Immune system","Immune"),wk=t>=7?SIM[t-7]:null,rows=SYS.map((x,k)=>[k,sn(x[0]),cur.s[k],wk?wk.s[k]:null]).sort((a,b)=>b[2]-a[2]);
+  bx.innerHTML=`<div class="rbh"><b>Each part today</b>${wk?`<span><i></i>a week ago</span>`:""}</div>`+rows.map(r=>{const d=r[3]==null?null:Math.round(r[2])-Math.round(r[3]);return `<button type="button" class="rbr" data-bk="${r[0]}" aria-label="${esc(r[1])} ${Math.round(r[2])} percent, show details"><span class="rbn">${esc(r[1])}</span><span class="rbt"><i style="width:${Math.max(0,Math.min(100,r[2])).toFixed(1)}%;background:${r[2]>=80?"#c8ec7a":"#7fd1ae"}"></i>${r[3]!=null?`<u style="left:${Math.max(0,Math.min(100,r[3])).toFixed(1)}%"></u>`:""}</span><span class="rbv"><b>${Math.round(r[2])}%</b>${d!=null?` <em class="${d<0?"dn":""}">${d>=0?"+":"−"}${Math.abs(d)}</em>`:""}</span></button>`}).join("")+`<p class="rbf">Tap a part to see what's happening inside.</p>`}}}
  draw();
 }
 function renderTypes(){
@@ -1218,7 +1266,7 @@ function renderPatterns(t){
  if(!out.length)out.push(["star",`<b>${logged} days logged.</b> Nothing stands out yet, which is a good sign.`]);
  $("pats").innerHTML=out.slice(0,4).map(x=>`<div class="pat${x[0]==="warn"?" warnp":""}"><span class="pi">${x[0]==="warn"?PIC.up:PIC[x[0]]}</span><p>${x[1]}</p></div>`).join("");
 }
-const cuExp=new Set(),jOpen=new Set();
+const cuExp=new Set(),jOpen=new Set();let pastOpen=false;
 const MOODS=[["great","Great"],["good","Good"],["meh","Meh"],["rough","Rough"]];
 const WHYS=["Social","Celebrating","Game day","Date night","Work event","Holiday","Stress","Bored","Habit","Couldn't sleep"];
 const jn=()=>{if(!st.jn||typeof st.jn!=="object")st.jn={};return st.jn};
@@ -1254,10 +1302,10 @@ function render(){
  {const K=t>=0?streaks(t):null;$("h").textContent=K?`${K.sober} sober day${K.sober===1?"":"s"}`:"Day 1 is coming up";$("sub").textContent=K?`Day ${t+1} since ${dOf(0).toLocaleDateString("en-US",{month:"short",day:"numeric"})} · ${K.cur}-day streak`:`Starts ${dOf(0).toLocaleDateString("en-US",{month:"short",day:"numeric"})}`}
  const N=Math.max(1,t+1);
  const daySave=i=>isDD(i)?Math.max(0,base(i).c-hadCost(i)):0,dayCal=i=>isDD(i)?Math.max(0,base(i).k-hadCal(i)):0,daySkip=i=>isDD(i)?Math.max(0,base(i).q-had(i)):0;
- let cuShown=0;
+ let cuShown=0,pastH="",pastN=0,pastS=0,pastB=0;
  let run=0,html="",rSkip=0,rHad=0,rCal=0,rSD=0;const bsd0=baseSD();const SD=sim(N);
  for(let i=0;i<N;i++){
-  const d=dOf(i),v=st.log[i],h=had(i),past=i<=t;
+  const L0=html.length;const d=dOf(i),v=st.log[i],h=had(i),past=i<=t;
   if(past){run+=daySave(i);rSkip+=daySkip(i);rHad+=h;rCal+=dayCal(i);rSD+=isDD(i)?Math.max(0,baseSD(i)-hadSD(i)):0}
   const ds=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:d.getFullYear()!==new Date().getFullYear()?"numeric":undefined});
   const money=past&&TRK()?(isSlip(v)?`<div class="money"><span>Drinks <b>${h}</b></span><span>Spent <b>${usd(hadCost(i))}</b></span><span>Calories <b>${Math.round(hadCal(i)).toLocaleString()}</b></span></div>`:""):past?`<div class="money"><span>Saved <b>${usd(daySave(i))}</b></span><span>Total <b>${usd(run)}</b></span></div><div class="money"><span>Skipped <b>${fmtN(daySkip(i))}</b> drink${daySkip(i)===1?"":"s"}</span><span>Total skipped <b>${Math.round(rSkip).toLocaleString()}</b></span><span>Drinks had <b>${h}</b> (total ${rHad})</span></div><div class="money"><span>Calories saved <b>${Math.round(dayCal(i)).toLocaleString()}</b></span><span>Total <b>${Math.round(rCal).toLocaleString()}</b></span></div>`:`<div class="money"><span>${isDD(i)?"Saves "+usd(B.c):"Not one of your usual drinking days"}</span></div>`;
@@ -1281,6 +1329,7 @@ function render(){
   ${slipUI}
   ${past&&(i in st.log)?jUI(i,v):""}
   ${logged?"</details>":"</div>"}`;
+  if(logged){pastH+=html.slice(L0);html=html.slice(0,L0);pastN++;if(v===0)pastS++;else pastB++}
  }
  $("tot").textContent=`${usd(run)} saved`;
  const slipDays=Object.entries(st.log).filter(([k,v])=>isSlip(v)&&+k<=t&&had(+k)>0).length;
@@ -1297,7 +1346,7 @@ function render(){
  {const m=st.wk||0,w=m===1,k=m===2;document.querySelectorAll("#wkseg [data-wk]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.wk===m)));$("dwbox").hidden=m!==0;$("wkhint").hidden=!w;$("trkbox").hidden=!k;document.body.classList.toggle("trk",k);const pd=PD();document.body.classList.toggle("pdm",pd);$("tq").textContent=k?"What do you usually drink?":w?"What did a typical week look like?":pd?"What did each day look like?":"What did a drinking day look like?";$("tqh").textContent=pd?"Add every drink you had on any of those days, then tap each day below and set how many.":k?"Add the drinks you usually have, with what you pay. Prices and calories then fill in when you log a boozy day.":w?"Pick what you drank in a typical week and set how many of each.":"Pick what you drank on a typical drinking day and set how many.";if(document.activeElement!==$("lim"))$("lim").value=+st.lim>0?st.lim:""}
  $("wdw").hidden=nDW()<5;
  {let g=0;for(let i=0;i<t;i++)if(!(i in st.log))g++;$("gapbar").hidden=true;$("gapTxt").textContent=g?`${g} past day${g===1?"":"s"} not logged yet`:""}
- $("list").innerHTML=html;
+ $("list").innerHTML=(pastN?`<details class="pastw" id="pastw"${pastOpen?" open":""}><summary><span class="pwt"><b>Past days</b><span>${pastN} logged · ${pastS} sober${pastB?` · ${pastB} boozy`:""}</span></span><span class="pwb"><span class="pwc">Show</span><span class="pwo">Hide</span><i aria-hidden="true"></i></span></summary><div class="pwin">${pastH}</div></details>`:"")+html;
 }
 $("start").value=st.start;
 $("start").addEventListener("change",e=>{if(e.target.value){st.start=e.target.value;save();render()}});
@@ -1376,6 +1425,7 @@ $("list").addEventListener("click",e=>{
  save();render();
  if(a==="sober"&&v!==0){const dc=$("d"+i),b1=streaks(tIdx()).best;if(b1>b0&&b1>=2)party(dc,b1);else if(dc){dc.classList.add("pop");burst(dc.querySelector("button.s"),isDD(i)&&base(i).c>0?"+"+usd(base(i).c)+" saved":"Nice work")}}
 });
+$("list").addEventListener("toggle",e=>{if(e.target.id==="pastw")pastOpen=e.target.open},true);
 renderTypes();
 $("usual").open=base().q===0;
 render();
