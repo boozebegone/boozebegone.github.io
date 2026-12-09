@@ -324,6 +324,9 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .slipbox .sq{margin:8px 0 2px;font-weight:600}
 .spick{margin-top:12px;font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
 .slipbox .tot{margin:10px 0 0;font-size:15px;color:var(--mut)}
+.ssave{display:block;width:100%;margin-top:12px;min-height:48px;border:0;border-radius:12px;background:#000;color:#c8ec7a;font:700 16px Inter,sans-serif;cursor:pointer}
+.ssave.done{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.slipbox .ssh{margin:6px 0 0;font-size:13px;color:var(--mut);text-align:center}
 </style>
  <details class="usual" id="usual" data-tab="setup"><summary><span class="sl"><span class="st1">Your setup</span><span class="sdesc">Your start date, how much you usually drink, and your info. Tap to change.</span><span class="ssum" id="setsum"></span></span><span class="sbtn"><span class="sbo">Edit</span><span class="sbc">Done</span> <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></summary>
   <h3 class="sh">Start date</h3>
@@ -1330,7 +1333,7 @@ function renderPatterns(t){
  if(!out.length)out.push(["star",`<b>${logged} days logged.</b> Nothing stands out yet, which is a good sign.`]);
  $("pats").innerHTML=out.slice(0,4).map(x=>`<div class="pat${x[0]==="warn"?" warnp":""}"><span class="pi">${x[0]==="warn"?PIC.up:PIC[x[0]]}</span><p>${x[1]}</p></div>`).join("");
 }
-const cuExp=new Set(),jOpen=new Set();let pastOpen=false;
+const cuExp=new Set(),jOpen=new Set();let pastOpen=false;const slipSv={};
 const MOODS=[["great","Great"],["good","Good"],["meh","Meh"],["rough","Rough"]];
 const WHYS=["Social","Celebrating","Game day","Date night","Work event","Holiday","Stress","Bored","Habit","Couldn't sleep"];
 const jn=()=>{if(!st.jn||typeof st.jn!=="object")st.jn={};return st.jn};
@@ -1376,7 +1379,7 @@ function render(){
   let slipUI="";
   if(isSlip(v)){
    const ids=st.types.filter(x=>TRK()||(+x.q>0)||(PD()&&Array.isArray(x.qd)&&x.qd.some(n=>+n>0))||v[x.id]).map(x=>x.id).concat(Object.keys(v).filter(k=>!tById(k)));
-   slipUI=`<div class="slipbox"><p class="sq">What did you have?</p><p style="margin:0;font-size:14px;color:var(--mut)">Prices start at your usual amounts. Type over one if you paid more at a bar or less at home.</p>${ids.map(id=>{const ty=tById(id),nm=ty?(ty.n||"Drink"):"Removed drink",n=v[id]||0,po=st.px&&st.px[i]&&st.px[i][id],pe=po!=null?po:(ty?+ty.c||0:0);return `<div class="step" style="flex-wrap:wrap"><span class="tn">${esc(nm)}</span><button data-i="${i}" data-t="${id}" data-a="minus" aria-label="One less ${esc(nm)}">−</button><output>${n}</output><button data-i="${i}" data-t="${id}" data-a="plus" aria-label="One more ${esc(nm)}">+</button>${n?`<label style="flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 4px">$ each <input type="number" inputmode="decimal" min="0" step="0.25" data-i="${i}" data-px="${id}" value="${pe}" aria-label="Price each for ${esc(nm)}" style="width:96px;font:16px Inter,sans-serif;padding:6px 10px;min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"></label>`:""}</div>`}).join("")}<select class="spick" data-i="${i}" aria-label="Add a different drink">${pickOpts("+ Had something else…")}</select><p class="tot">${h?`Total: ${h} drink${h===1?"":"s"}, ${usd(hadCost(i))}, ${Math.round(hadCal(i)).toLocaleString()} calories`:"Tap + next to what you had."}</p></div>${h>0?`<div class="set">${setback(i,h)}</div>`:""}`;
+   slipUI=`<div class="slipbox"><p class="sq">What did you have?</p><p style="margin:0;font-size:14px;color:var(--mut)">Prices start at your usual amounts. Type over one if you paid more at a bar or less at home.</p>${ids.map(id=>{const ty=tById(id),nm=ty?(ty.n||"Drink"):"Removed drink",n=v[id]||0,po=st.px&&st.px[i]&&st.px[i][id],pe=po!=null?po:(ty?+ty.c||0:0);return `<div class="step" style="flex-wrap:wrap"><span class="tn">${esc(nm)}</span><button data-i="${i}" data-t="${id}" data-a="minus" aria-label="One less ${esc(nm)}">−</button><output>${n}</output><button data-i="${i}" data-t="${id}" data-a="plus" aria-label="One more ${esc(nm)}">+</button>${n?`<label style="flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 4px">$ each <input type="number" inputmode="decimal" min="0" step="0.25" data-i="${i}" data-px="${id}" value="${pe}" aria-label="Price each for ${esc(nm)}" style="width:96px;font:16px Inter,sans-serif;padding:6px 10px;min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"></label>`:""}</div>`}).join("")}<select class="spick" data-i="${i}" aria-label="Add a different drink">${pickOpts("+ Had something else…")}</select><p class="tot">${h?`Total: ${h} drink${h===1?"":"s"}, ${usd(hadCost(i))}, ${Math.round(hadCal(i)).toLocaleString()} calories`:"Tap + next to what you had."}</p>${h?(slipSv[i]===false?`<button type="button" class="ssave" data-i="${i}" data-a="ssave">Save</button><p class="ssh">It stays open, so you can add more later.</p>`:`<button type="button" class="ssave done" data-i="${i}" data-a="ssave">&#10003; Saved</button><p class="ssh">Had another? Tap + and save again.</p>`):""}</div>${h>0?`<div class="set">${setback(i,h)}</div>`:""}`;
   }
   const logged=i<t&&(i in st.log),open=i<t&&!(i in st.log);
   if(open&&!cuShown){cuShown=1;html+=`<div class="cu" id="cu"><b>${cuMsg(t)}</b><span>Tap Sober or Boozed on each open day below.</span></div>`}
@@ -1462,12 +1465,12 @@ $("about").addEventListener("change",e=>{const m=me();if(e.target.id==="meW")m.w
 document.addEventListener("click",e=>{if(e.target.closest("[data-open-about]")){$("usual").open=true;$("about").scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});$("meW").focus()}});
 $("allSober").addEventListener("click",()=>{const t=tIdx();let n=0;for(let i=0;i<t;i++)if(!(i in st.log)){st.log[i]=0;n++}save();render();$("sync").textContent=n?`Marked ${n} day${n===1?"":"s"} Sober`:"All days already marked";if(n)burst($("allSober"))});
 $("list").addEventListener("change",e=>{
- const pxi=e.target.closest("input[data-px]");if(pxi){const i=+pxi.dataset.i,k=pxi.dataset.px,x=parseFloat(pxi.value),ty=tById(k);st.px=st.px||{};st.px[i]=st.px[i]||{};if(x>=0&&!(ty&&x===+ty.c))st.px[i][k]=x;else delete st.px[i][k];save();render();return}
+ const pxi=e.target.closest("input[data-px]");if(pxi){const i=+pxi.dataset.i,k=pxi.dataset.px,x=parseFloat(pxi.value),ty=tById(k);st.px=st.px||{};st.px[i]=st.px[i]||{};if(x>=0&&!(ty&&x===+ty.c))st.px[i][k]=x;else delete st.px[i][k];slipSv[i]=false;save();render();return}
  const sp=e.target.closest(".spick");if(!sp)return;const i=+sp.dataset.i,val=sp.value,v=st.log[i];if(!val||!isSlip(v))return;
  const d=PFLAT.find(x=>x[0]===val);
  let ty=d?st.types.find(x=>x.n===d[0]):null;
  if(!ty){ty=d?{id:nid(),n:d[0],q:0,c:d[1],k:d[2]}:{id:nid(),n:"Other drink",q:0,c:0,k:0};st.types.push(ty);renderTypes()}
- v[ty.id]=(v[ty.id]||0)+1;save();render();
+ v[ty.id]=(v[ty.id]||0)+1;slipSv[i]=false;save();render();
  if(!d){$("usual").open=true;const r=$("types").querySelector(`.trow[data-t="${ty.id}"] .tname`);if(r){r.scrollIntoView({block:"center"});r.focus();r.select()}}
 });
 $("list").addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("jr")){const i=+d.dataset.j;if(d.open)jOpen.add(i);else jOpen.delete(i)}},true);
@@ -1486,9 +1489,11 @@ $("list").addEventListener("click",e=>{
  const i=+b.dataset.i,a=b.dataset.a,v=st.log[i],b0=streaks(tIdx()).best;
  if(a==="sober"){if(v===0)delete st.log[i];else st.log[i]=0}
  else if(a==="slip"){if(isSlip(v))delete st.log[i];else{st.log[i]={};cuExp.add(i)}}
- else if(a==="plus"&&isSlip(v)){const k=b.dataset.t;v[k]=Math.min(30,(v[k]||0)+1)}
- else if(a==="minus"&&isSlip(v)){const k=b.dataset.t;if((v[k]||0)>0){v[k]--;if(!v[k])delete v[k]}}
+ else if(a==="ssave"){slipSv[i]=true}
+ else if(a==="plus"&&isSlip(v)){const k=b.dataset.t;v[k]=Math.min(30,(v[k]||0)+1);slipSv[i]=false}
+ else if(a==="minus"&&isSlip(v)){const k=b.dataset.t;if((v[k]||0)>0){v[k]--;if(!v[k])delete v[k]}slipSv[i]=false}
  save();render();
+ if(a==="ssave"){const sb=$("d"+i)&&$("d"+i).querySelector(".ssave");if(sb)burst(sb,"Saved")}
  if(a==="sober"&&v!==0){const dc=$("d"+i),b1=streaks(tIdx()).best;if(b1>b0&&b1>=2)party(dc,b1);else if(dc){dc.classList.add("pop");burst(dc.querySelector("button.s"),isDD(i)&&base(i).c>0?"+"+usd(base(i).c)+" saved":"Nice work")}}
 });
 $("list").addEventListener("toggle",e=>{if(e.target.id==="pastw")pastOpen=e.target.open},true);
