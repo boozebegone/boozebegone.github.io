@@ -1248,7 +1248,7 @@ function renderBody(t,N,rCal,rSkipSD,run){
  const day=t+1,m=me(),cur=t>=0?SIM[Math.min(t,SIM.length-1)]:null,SK=streaks(t);
  const fmt=n=>Math.round(n).toLocaleString();
  const hrs=rSkipSD,g=rSkipSD*14,lbs=rCal/3500;
- let tiles=[[IC.clock,fmt(hrs)+" hrs","of liver work freed up (it clears about 1 standard drink an hour)"],[IC.glass,(g>=1000?(g/1000).toFixed(1)+" kg":fmt(g)+" g"),`of pure alcohol your body didn't have to process (${(g/453.6).toFixed(1)} lb)`],[IC.food,(rCal/2000>=1?"~"+fmt(rCal/2000):"<1")+" days",`of meals: ${fmt(rCal)} calories not consumed, about ${lbs.toFixed(1)} lb`+(+m.w>0?` (${(lbs/m.w*100).toFixed(1)}% of your weight)`:"")],[IC.sleep,fmt(SK.nights),`alcohol-free nights of real, deep sleep`],[IC.sun,fmt(SK.morn),`hangover-free mornings`]];
+ let tiles=[[IC.clock,fmt(hrs)+" hrs","of liver work freed up (it clears about 1 standard drink an hour)"],[IC.glass,(g/0.789/236.588).toFixed(g/0.789/236.588<10?1:0)+" cups",`of pure alcohol your body didn't have to process (${(g/0.789/29.5735).toFixed(0)} fl oz)`],[IC.food,(rCal/2000>=1?"~"+fmt(rCal/2000):"<1")+" days",`of meals: ${fmt(rCal)} calories not consumed, about ${lbs.toFixed(1)} lb`+(+m.w>0?` (${(lbs/m.w*100).toFixed(1)}% of your weight)`:"")],[IC.sleep,fmt(SK.nights),`alcohol-free nights of real, deep sleep`],[IC.sun,fmt(SK.morn),`hangover-free mornings`]];
  const bsd=baseSD();
  if(+m.w>0&&m.sex&&bsd>0){const A=bsd*14,r=m.sex==="f"?.55:.68,raw=A/(m.w*453.6*r)*100,peak=Math.max(0,raw-.015*3),clr=raw/.015;
   tiles.push([IC.car,peak.toFixed(2)+"%",`your blood alcohol peak on a usual day (drinks over 3 hours)${peak>=.08?`, about ${(peak/.08).toFixed(1)}× the 0.08 driving limit`:""}`]);
